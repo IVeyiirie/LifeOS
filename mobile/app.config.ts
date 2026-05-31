@@ -21,5 +21,10 @@ export default {
       package: "com.lifeos.mobile",
     },
     plugins: ["expo-secure-store"],
+    extra: {
+      eas: {
+        projectId: "52047f13-882f-4208-ada9-8ca91322a301",
+      },
+    },
   },
 };
