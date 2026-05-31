@@ -104,6 +104,21 @@ services:
     volumes:
       - hindsight_data:/home/hindsight/.pg0
 
+  redis:
+    image: redis:7-alpine
+    container_name: life-os-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
 volumes:
   postgres_data:
   neo4j_data:
@@ -112,3 +127,4 @@ volumes:
   hindsight_data:
   notes_data:
   habits_data:
+  redis_data:
