@@ -17,8 +17,7 @@ import {
   Play,
   Search,
 } from "lucide-react-native";
-import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { router } from "expo-router";
 import { theme } from "../theme";
 import { getDueCards } from "../services/api/flashcards";
 import type { Flashcard } from "@lifeos/shared";
@@ -30,7 +29,6 @@ type DeckGroup = {
 };
 
 export default function FlashcardListScreen() {
-  const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const [cards, setCards] = useState<Flashcard[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -121,8 +119,8 @@ export default function FlashcardListScreen() {
 
   // Navigate to review
   const startReview = useCallback(() => {
-    navigation.navigate("FlashcardReview");
-  }, [navigation]);
+    router.push("/flashcards/review");
+  }, []);
 
   // Render a deck header
   const renderDeck = useCallback(

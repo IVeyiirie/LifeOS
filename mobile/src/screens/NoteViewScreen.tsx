@@ -9,21 +9,15 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
+import { useLocalSearchParams, router } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { getNote } from "../services/api";
 import type { Note } from "@lifeos/shared";
 import { theme } from "../theme";
 import MarkdownRenderer from "../components/MarkdownRenderer";
 
-type NoteViewParams = {
-  NoteView: { slug: string };
-};
-
 export default function NoteViewScreen() {
-  const navigation = useNavigation();
-  const route = useRoute<RouteProp<NoteViewParams, "NoteView">>();
-  const { slug } = route.params;
+  const { slug } = useLocalSearchParams<{ slug: string }>();
 
   const [note, setNote] = useState<Note | null>(null);
   const [loading, setLoading] = useState(true);
@@ -57,15 +51,14 @@ export default function NoteViewScreen() {
       // Navigate to the linked note. The slug could be the current note itself,
       // in which case we just stay put.
       if (targetSlug === slug) return;
-      // @ts-expect-error - navigate accepts any route in the stack
-      navigation.push("NoteView", { slug: targetSlug });
+      router.push(`/notes/${targetSlug}`);
     },
-    [navigation, slug],
+    [slug],
   );
 
   const handleBack = useCallback(() => {
-    navigation.goBack();
-  }, [navigation]);
+    router.back();
+  }, []);
 
   if (loading && !note) {
     return (

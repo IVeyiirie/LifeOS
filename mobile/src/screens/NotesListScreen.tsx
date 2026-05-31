@@ -10,14 +10,11 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { router } from "expo-router";
 import { Search } from "lucide-react-native";
 import { listNotes } from "../services/api";
 import type { NoteSummary } from "@lifeos/shared";
 import { theme } from "../theme";
-
-type Nav = NativeStackNavigationProp<{ NoteView: { slug: string } }>;
 
 function relativeTime(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -33,7 +30,6 @@ function relativeTime(dateStr: string): string {
 }
 
 export default function NotesListScreen() {
-  const navigation = useNavigation<Nav>();
   const [notes, setNotes] = useState<NoteSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -74,9 +70,9 @@ export default function NotesListScreen() {
 
   const handleNotePress = useCallback(
     (slug: string) => {
-      navigation.navigate("NoteView", { slug });
+      router.push(`/notes/${slug}`);
     },
-    [navigation],
+    [],
   );
 
   const renderItem = useCallback(

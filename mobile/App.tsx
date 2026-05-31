@@ -1,13 +1,7 @@
 import React from "react";
-import { StatusBar } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
-import RootNavigator from "./src/navigation/RootNavigator";
+import { ExpoRoot } from "expo-router";
 
 export default function App() {
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle="light-content" backgroundColor="#0a0a0a" />
-      <RootNavigator />
-    </SafeAreaProvider>
-  );
+  const ctx = require.context("./app");
+  return <ExpoRoot context={ctx} />;
 }
