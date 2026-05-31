@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Brain, LayoutDashboard, FileText, Network, Activity, Search, BrainCircuit, Sparkles } from "lucide-react";
+import { Brain, LayoutDashboard, FileText, Network, Activity, Search, BrainCircuit, Sparkles, Settings, Download } from "lucide-react";
 
 export default function DashboardLayout({
   children,
@@ -65,6 +65,20 @@ export default function DashboardLayout({
             >
               <Sparkles className="w-4 h-4" />
               Review
+            </Link>
+            <Link
+              href="/dashboard/io"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            >
+              <Download className="w-4 h-4" />
+              Import/Export
+            </Link>
+            <Link
+              href="/dashboard/settings"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            >
+              <Settings className="w-4 h-4" />
+              Settings
             </Link>
           </nav>
         </div>

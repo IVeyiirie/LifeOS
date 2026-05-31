@@ -37,6 +37,9 @@ yarn-error.log*
 # cache directory (embedding cache, etc.)
 .cache/
 
+# rpiv (user settings, guidance, artifacts)
+.rpiv/
+
 # vercel
 .vercel
 

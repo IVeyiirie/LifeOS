@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { resolveLearningMode } from "@/lib/api/learning-mode";
+import { getFilledTemplate } from "@/lib/notes/templates";
 import {
   createNoteSchema,
   listNoteFiles,
@@ -38,10 +39,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const markdown = formatNoteMarkdown(
-    parsed.data.title,
-    parsed.data.content,
-  );
+  // If no content provided but a templateId is, generate content from the template.
+  let content = parsed.data.content;
+  if (!content && parsed.data.templateId) {
+    content = getFilledTemplate(parsed.data.templateId, parsed.data.title);
+  }
+
+  const markdown = formatNoteMarkdown(parsed.data.title, content);
   const note = await writeNoteFile(slug, markdown);
   const learningMode = await resolveLearningMode(request);
   const sync = await syncNoteStores({

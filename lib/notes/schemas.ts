@@ -13,6 +13,7 @@ export const createNoteSchema = z.object({
   slug: noteSlugSchema.optional(),
   title: z.string().min(1).max(200),
   content: z.string().max(500_000).default(""),
+  templateId: z.string().optional(),
 });
 
 export const updateNoteSchema = z

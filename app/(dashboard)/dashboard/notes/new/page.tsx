@@ -1,14 +1,11 @@
-import { FileText } from "lucide-react";
-import MarkdownEditor from "@/components/editor/markdown-editor";
+import { getTemplateSummaries } from "@/lib/notes/templates";
+import NewNoteForm from "./new-note-form";
 
 export default function NewNotePage() {
+  const templates = getTemplateSummaries();
   return (
     <div className="max-w-4xl mx-auto space-y-2">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <FileText className="w-4 h-4" />
-        <span>New Note</span>
-      </div>
-      <MarkdownEditor />
+      <NewNoteForm templates={templates} />
     </div>
   );
 }
