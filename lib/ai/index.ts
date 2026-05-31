@@ -29,4 +29,11 @@ export {
   TUTOR_SYSTEM_PROMPT,
   QUIZ_GENERATION_PROMPT,
   GENERAL_ASSISTANT_PROMPT,
+  DIGEST_PROMPT,
 } from "./prompts";
+export {
+  generateDigest,
+  getDigestStats,
+  type DigestData,
+  type DigestPeriod,
+} from "./digest";

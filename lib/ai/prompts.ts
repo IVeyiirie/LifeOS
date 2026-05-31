@@ -89,3 +89,19 @@ export const GENERAL_ASSISTANT_PROMPT =
 5. Do NOT fabricate specific note content, habits, or data — the user's data is private and accessed through the system.
 6. You can give general knowledge, study tips, and productivity advice.
 7. If the user seems confused about how to use Life OS, guide them to the relevant feature.`;
+
+/**
+ * Prompt for generating an AI-powered daily/weekly digest.
+ * Takes aggregated data as context and returns a narrative summary.
+ */
+export const DIGEST_PROMPT = (data: string, period: "daily" | "weekly"): string =>
+  `You are Life OS, a personal growth assistant. Generate a ${period} digest based on this data:
+
+${data}
+
+Write 2-3 paragraphs covering:
+1. What happened (habits completed, notes created, flashcards reviewed)
+2. Key insights or patterns (mood trends, streaks, notable activity)
+3. A gentle suggestion or encouragement for the next period
+
+Keep it warm, concise, and actionable. Use markdown formatting. Do NOT use bullet lists — write flowing prose.`;

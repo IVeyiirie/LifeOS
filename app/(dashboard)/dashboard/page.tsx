@@ -3,6 +3,7 @@ import { ArrowRight, Network, Brain, Activity, Sparkles } from "lucide-react";
 import HealthStatusCards from "@/components/dashboard/health-status-cards";
 import RecentNotesCard from "@/components/dashboard/recent-notes-card";
 import LearningModeSwitch from "@/components/dashboard/learning-mode-switch";
+import AIDigestCard from "@/components/dashboard/ai-digest-card";
 
 export default function DashboardPage() {
   return (
@@ -83,6 +84,9 @@ export default function DashboardPage() {
           <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
         </Link>
       </div>
+
+      {/* AI Digest */}
+      <AIDigestCard />
 
       {/* Main grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
