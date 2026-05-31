@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Life OS",
-  description: "Personal life operating system — Phase 1 foundation",
+  description: "Personal life operating system — Phase 2 MVP",
 };
 
 export default function RootLayout({

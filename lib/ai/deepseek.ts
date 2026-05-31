@@ -1,12 +1,120 @@
-/**
- * Deepseek LLM service stub (Phase 2+).
- * API keys must remain server-side only.
- */
+const DEEPSEEK_BASE = "https://api.deepseek.com/v1";
 
 export function getDeepseekApiKey(): string | undefined {
   return process.env.DEEPSEEK_API_KEY;
 }
 
-export function createDeepseekClient(): never {
-  throw new Error("Deepseek client not configured (Phase 2)");
+export function isDeepseekConfigured(): boolean {
+  return !!getDeepseekApiKey();
+}
+
+export type ChatMessage = {
+  role: "user" | "assistant" | "system";
+  content: string;
+};
+
+/**
+ * Streaming chat completion via Deepseek.
+ * Returns a ReadableStream of token strings for SSE consumption.
+ */
+export async function chatStream(
+  messages: ChatMessage[],
+  context?: { slugs?: string[] },
+): Promise<ReadableStream<string> | null> {
+  const apiKey = getDeepseekApiKey();
+  if (!apiKey) return null;
+
+  const systemPrompt = context?.slugs?.length
+    ? `You are a helpful assistant with access to the user's notes (${context.slugs.join(", ")}). Answer based on the user's knowledge base.`
+    : "You are a helpful personal growth assistant. Answer thoughtfully and concisely.";
+
+  try {
+    const res = await fetch(`${DEEPSEEK_BASE}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "deepseek-chat",
+        messages: [{ role: "system", content: systemPrompt }, ...messages],
+        stream: true,
+      }),
+    });
+
+    if (!res.ok || !res.body) return null;
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+
+    return new ReadableStream({
+      async start(controller) {
+        try {
+          let buffer = "";
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() ?? "";
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed || !trimmed.startsWith("data: ")) continue;
+              const data = trimmed.slice(6);
+              if (data === "[DONE]") continue;
+
+              try {
+                const parsed = JSON.parse(data);
+                const token = parsed.choices?.[0]?.delta?.content;
+                if (token) controller.enqueue(token);
+              } catch {
+                // skip malformed lines
+              }
+            }
+          }
+          controller.close();
+        } catch (error) {
+          controller.error(error);
+        }
+      },
+    });
+  } catch (error) {
+    console.error("Deepseek chat stream error:", error);
+    return null;
+  }
+}
+
+/**
+ * Non-streaming completion (for tagging, summarization, etc.).
+ */
+export async function chatComplete(
+  messages: ChatMessage[],
+): Promise<string | null> {
+  const apiKey = getDeepseekApiKey();
+  if (!apiKey) return null;
+
+  try {
+    const res = await fetch(`${DEEPSEEK_BASE}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "deepseek-chat",
+        messages,
+        stream: false,
+      }),
+    });
+
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content ?? null;
+  } catch (error) {
+    console.error("Deepseek complete error:", error);
+    return null;
+  }
 }

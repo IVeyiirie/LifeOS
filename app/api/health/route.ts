@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 
-/** Placeholder API route — infrastructure health checks come in Phase 2. */
+import { getHealthReport } from "@/lib/health";
+
 export async function GET() {
-  return NextResponse.json({
-    status: "ok",
-    service: "life-os",
-    phase: 1,
+  const report = await getHealthReport();
+  return NextResponse.json(report, {
+    status: report.status === "error" ? 503 : 200,
   });
 }

@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# cache directory (embedding cache, etc.)
+.cache/
+
 # vercel
 .vercel
 
