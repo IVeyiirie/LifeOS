@@ -14,6 +14,7 @@ import {
   TUTOR_SYSTEM_PROMPT,
   QUIZ_GENERATION_PROMPT,
   GENERAL_ASSISTANT_PROMPT,
+  FLASHCARD_GENERATION_PROMPT,
 } from "@/lib/ai/prompts";
 import type { ChatMessage } from "@/lib/ai/deepseek";
 
@@ -307,6 +308,53 @@ export async function generalChat(
   }
 
   return tokenStream;
+}
+
+/**
+ * Generate flashcards from a note's content using Deepseek.
+ * Returns an array of { front, back } objects.
+ * Falls back to a basic generation if AI is unavailable.
+ */
+export async function generateFlashcardsFromNote(
+  noteSlug: string,
+): Promise<Array<{ front: string; back: string }>> {
+  const note = await readNoteFile(noteSlug);
+  if (!note) {
+    throw new Error(`Note "${noteSlug}" not found`);
+  }
+
+  try {
+    const prompt = FLASHCARD_GENERATION_PROMPT(note.title, note.content);
+    const response = await chatComplete([
+      { role: "system", content: "You are a flashcard generation assistant. Generate high-quality study cards." },
+      { role: "user", content: prompt },
+    ]);
+
+    if (!response) throw new Error("Empty response from AI");
+
+    // Parse JSON from response (handle markdown code fences)
+    const cleaned = response.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+    const cards = JSON.parse(cleaned);
+    if (!Array.isArray(cards) || cards.length === 0) {
+      throw new Error("Invalid flashcard format");
+    }
+    return cards.slice(0, 10).map((c: any) => ({
+      front: String(c.front ?? "").slice(0, 200),
+      back: String(c.back ?? "").slice(0, 500),
+    }));
+  } catch (error) {
+    console.error("Flashcard generation failed:", error);
+    // Fallback: extract sentences as basic flashcards
+    const sentences = note.content
+      .replace(/^#+\s+.*$/gm, "")
+      .split(/[.!?]\s+/)
+      .filter((s) => s.trim().length > 40)
+      .slice(0, 5);
+    return sentences.map((s) => ({
+      front: `What is discussed in this note about "${note.title}"?`,
+      back: s.trim().slice(0, 500),
+    }));
+  }
 }
 
 // ── Helpers ──────────────────────────────────────────────

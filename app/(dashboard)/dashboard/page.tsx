@@ -4,6 +4,7 @@ import HealthStatusCards from "@/components/dashboard/health-status-cards";
 import RecentNotesCard from "@/components/dashboard/recent-notes-card";
 import LearningModeSwitch from "@/components/dashboard/learning-mode-switch";
 import AIDigestCard from "@/components/dashboard/ai-digest-card";
+import MoodCorrelationsCard from "@/components/habits/mood-correlations-card";
 
 export default function DashboardPage() {
   return (
@@ -90,6 +91,7 @@ export default function DashboardPage() {
 
       {/* Main grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <MoodCorrelationsCard />
         <LearningModeSwitch />
         <RecentNotesCard />
       </div>

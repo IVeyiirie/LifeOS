@@ -91,6 +91,25 @@ export const GENERAL_ASSISTANT_PROMPT =
 7. If the user seems confused about how to use Life OS, guide them to the relevant feature.`;
 
 /**
+ * Prompt for generating flashcards from note content.
+ * Returns a JSON array of { front, back } objects.
+ */
+export const FLASHCARD_GENERATION_PROMPT = (title: string, content: string): string =>
+  `Generate 3-5 flashcards from the following note to help the user learn and remember key concepts.
+
+Note title: ${title}
+Note content:
+${content.slice(0, 15000)}
+
+Return a JSON array of objects with exactly these fields:
+- "front": a concise question or prompt (max 200 chars)
+- "back": a clear answer or explanation (max 500 chars)
+
+Focus on: key concepts, definitions, important facts, relationships between ideas.
+Make the flashcards varied in difficulty — some recall, some understanding.
+Return ONLY valid JSON, no markdown, no explanation.`;
+
+/**
  * Prompt for generating an AI-powered daily/weekly digest.
  * Takes aggregated data as context and returns a narrative summary.
  */
