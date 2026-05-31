@@ -7,11 +7,40 @@
 
 import { createWorker, automationQueue, agentQueue } from "@/lib/queue";
 import { stopScheduler } from "@/lib/automation/scheduler";
+import { startAgentScheduler, stopAgentScheduler } from "@/lib/agents/scheduler";
+import { executeAgent } from "@/lib/agents/runtime";
 
 console.log("[Worker] Starting Life OS background worker...");
 
 // Import automation worker setup — starts scheduler and creates automation worker
 import "./lib/automation/worker-setup";
+
+// ── Agent scheduler ────────────────────────────────────────────────
+
+startAgentScheduler();
+
+// ── Agent worker ───────────────────────────────────────────────────
+
+const agentWorker = createWorker("agents", async (job) => {
+  const { agentId } = job.data;
+  if (!agentId) {
+    console.warn("[Worker] Received agent job without agentId — skipping");
+    return;
+  }
+
+  await executeAgent(agentId);
+});
+
+agentWorker.on("error", (err) => {
+  console.error("[Worker] Agent worker error:", err);
+});
+
+agentWorker.on("failed", (job, err) => {
+  console.error(
+    `[Worker] Agent job ${job?.id} failed:`,
+    err.message,
+  );
+});
 
 console.log("[Worker] Life OS background worker ready");
 
@@ -21,6 +50,7 @@ async function shutdown(signal: string) {
   console.log(`[Worker] Received ${signal} — shutting down...`);
 
   stopScheduler();
+  stopAgentScheduler();
 
   try {
     await automationQueue.close();
