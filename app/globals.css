@@ -265,12 +265,69 @@
   background-image: var(--theme-wallpaper);
 }
 
+/* App-wide scrollbars — thin, transparent; visible on hover only (WebKit) */
+:root {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 8%, transparent) transparent;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 8%, transparent) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+*:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--foreground) 18%, transparent);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklch, var(--foreground) 28%, transparent);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Horizontal strips (toolbars) — scroll without showing a bar */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Legacy alias — same minimal global style */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 8%, transparent) transparent;
+}
 .scrollbar-thin::-webkit-scrollbar {
-  width: 4px;
+  width: 5px;
+  height: 5px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 4px;
+  background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  border-radius: 999px;
 }
 
 .stagger-1 { animation-delay: 0.05s; }
@@ -298,4 +355,26 @@
   .page-enter {
     animation: none;
   }
+}
+
+/* Note creator — single page scroll, no nested CM scroller */
+.note-creator-cm .cm-editor {
+  height: auto;
+  background: transparent;
+}
+.note-creator-cm .cm-editor.cm-focused {
+  outline: none;
+}
+.note-creator-cm .cm-scroller {
+  overflow: visible !important;
+  min-height: 0;
+}
+.note-creator-cm .cm-content {
+  min-height: min(42vh, 360px);
+}
+.note-creator-preview {
+  background: color-mix(in oklch, var(--card) 40%, transparent);
+}
+.note-creator-title:focus {
+  outline: none;
 }
