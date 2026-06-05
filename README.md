@@ -2,18 +2,26 @@
 
 Personal knowledge and habit system — Next.js 16 App Router, Tailwind v4, Shadcn UI, and local-first notes with optional graph/vector backends.
 
-## Phase 2 (current)
+**Web-only.** Install as a PWA on mobile or desktop for quick capture, habit logging, and flashcard review without a native app.
 
-- Real database clients (PostgreSQL, Neo4j, Qdrant) with graceful degradation
-- Markdown notes on disk (`NOTES_PATH`) with REST API (`/api/notes`)
-- Hybrid write on create/update: filesystem → Neo4j wikilinks → Postgres metadata; Qdrant + Hindsight when Learning Mode is on
-- Dashboard with infrastructure status, Learning Mode switch, and notes list
-- Health API at `/api/health`
+## Features
+
+- **Notes** — Markdown with wikilinks, templates, backlinks, CodeMirror editor
+- **Habits** — Daily logging, streaks, mood tracking (1–10), correlations
+- **Flashcards** — SM-2 spaced repetition, deck management, AI generation from notes
+- **Knowledge graph** — Interactive wikilink visualization (Neo4j + filesystem fallback)
+- **Search** — Fulltext, semantic, and hybrid modes
+- **Daily review** — Due cards, habits, random note, Pomodoro timer
+- **AI** — Chat, Socratic tutor, daily digest (Deepseek)
+- **Agents & automation** — Background wellness, learning, and consolidation agents; cron/event rules
+- **Goals & tasks** — Milestones linked to habits and notes
+- **Import/export** — Life OS and Obsidian formats
+- **PWA** — Installable web app with offline support
 
 ## Prerequisites
 
 - Node.js 20+
-- Docker & Docker Compose (for Postgres, Neo4j, Qdrant, Hindsight)
+- Docker & Docker Compose (for Postgres, Neo4j, Qdrant, Hindsight, Redis)
 
 ## Quick start
 
@@ -50,6 +58,22 @@ Personal knowledge and habit system — Next.js 16 App Router, Tailwind v4, Shad
 
    Open [http://localhost:3000](http://localhost:3000) — dashboard at `/dashboard`.
 
+5. **Optional: start background worker** (agents + automation)
+
+   ```bash
+   npm run worker
+   ```
+
+## PWA (mobile access)
+
+Life OS is a Progressive Web App. On mobile or desktop:
+
+1. Open the app in Chrome, Safari, or Edge
+2. Use "Add to Home Screen" / "Install app"
+3. Access notes, habits, and flashcards from your home screen
+
+The service worker caches static assets and recent API responses for offline use.
+
 ## Environment variables
 
 | Variable | Purpose |
@@ -58,28 +82,12 @@ Personal knowledge and habit system — Next.js 16 App Router, Tailwind v4, Shad
 | `NEO4J_URI` | Bolt URI (e.g. `bolt://localhost:7687`) |
 | `NEO4J_AUTH` | `user/password` (e.g. `neo4j/lifeos_dev`) |
 | `QDRANT_URL` | Qdrant HTTP API (e.g. `http://localhost:6333`) |
+| `REDIS_URL` | Redis for BullMQ job queues |
 | `NOTES_PATH` | Directory for `.md` notes (default `./data/notes`) |
 | `HINDSIGHT_API_URL` | Hindsight API (Learning Mode indexing) |
-| `DEEPSEEK_API_KEY` | Reserved for Phase 3+ (server-only) |
+| `DEEPSEEK_API_KEY` | Deepseek LLM (server-only) |
 
 See `.env.example` for ports and optional keys.
-
-## API (server-only)
-
-| Endpoint | Methods | Description |
-|----------|---------|-------------|
-| `/api/health` | GET | Filesystem + DB connectivity |
-| `/api/notes` | GET, POST | List / create notes |
-| `/api/notes/[slug]` | GET, PUT | Read / update note |
-| `/api/learning-mode` | GET, POST | Read / set Learning Mode cookie |
-
-Create note example:
-
-```bash
-curl -X POST http://localhost:3000/api/notes \
-  -H "Content-Type: application/json" \
-  -d '{"title":"My Note","content":"Hello [[Other Note]]"}'
-```
 
 ## Offline-first behavior
 
@@ -90,9 +98,11 @@ curl -X POST http://localhost:3000/api/notes \
 ## Scripts
 
 ```bash
-npm run dev    # development server
-npm run build  # production build
-npm run lint   # ESLint
+npm run dev     # development server
+npm run build   # production build
+npm run start   # production server
+npm run lint    # ESLint
+npm run worker  # background worker (agents + automation)
 ```
 
 ## Docker services
@@ -103,10 +113,4 @@ npm run lint   # ESLint
 | Neo4j | 7474 (HTTP), 7687 (Bolt) |
 | Qdrant | 6333 |
 | Hindsight | 8888 (API), 9999 (UI) |
-
-## Phase 3 ideas
-
-- Note editor UI, wikilink autocomplete from Neo4j
-- SRS / habits / moods on Postgres
-- Deepseek tutoring flows (server-only)
-- Qdrant collection setup and real embeddings pipeline
+| Redis | 6379 |

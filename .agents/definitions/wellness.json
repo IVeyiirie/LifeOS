@@ -1,0 +1,14 @@
+{
+  "id": "wellness",
+  "name": "Wellness Coach",
+  "description": "Analyzes mood-habit correlations and generates personalized wellness recommendations.",
+  "schedule": "0 8 * * 0",
+  "triggers": [
+    "MoodRecorded",
+    "HabitLogged"
+  ],
+  "enabled": true,
+  "status": "idle",
+  "runCount": 0,
+  "errorCount": 0
+}

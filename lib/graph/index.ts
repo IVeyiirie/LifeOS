@@ -5,7 +5,7 @@ import { extractWikilinks, slugifyNoteTitle } from "@/lib/notes/wikilinks";
 export interface GraphNode {
   id: string;
   label: string;
-  type: "note" | "habit";
+  type: "note" | "habit" | "goal";
   group?: number;
 }
 
@@ -115,6 +115,31 @@ async function getGraphFromFilesystem(): Promise<GraphData> {
         });
       }
     }
+  }
+
+  // Goals + habit-goal links
+  try {
+    const { listGoals } = await import("@/lib/goals/fs");
+    const { listHabits } = await import("@/lib/habits/fs");
+    const goals = await listGoals();
+    const habits = await listHabits();
+
+    for (const goal of goals) {
+      nodes.push({ id: `goal:${goal.slug}`, label: goal.title, type: "goal" });
+      for (const habitSlug of goal.linkedHabits) {
+        const habit = habits.find((h) => h.slug === habitSlug);
+        if (habit && !nodes.some((n) => n.id === habitSlug && n.type === "habit")) {
+          nodes.push({ id: habitSlug, label: habit.title, type: "habit" });
+        }
+        links.push({
+          source: habitSlug,
+          target: `goal:${goal.slug}`,
+          label: "supports",
+        });
+      }
+    }
+  } catch {
+    // goals optional
   }
 
   return { nodes, links };

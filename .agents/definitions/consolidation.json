@@ -1,0 +1,14 @@
+{
+  "id": "consolidation",
+  "name": "Knowledge Consolidation",
+  "description": "Detects connections between recently modified notes and produces a daily digest.",
+  "schedule": "0 22 * * *",
+  "triggers": [
+    "NoteCreated",
+    "NoteUpdated"
+  ],
+  "enabled": true,
+  "status": "idle",
+  "runCount": 0,
+  "errorCount": 0
+}

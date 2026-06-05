@@ -89,10 +89,21 @@
     0% { background-position: -200% 0; }
     100% { background-position: 200% 0; }
   }
+  --animate-blob: blob 8s ease-in-out infinite;
+
+  @keyframes blob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(24px, -20px) scale(1.05); }
+    66% { transform: translate(-16px, 12px) scale(0.95); }
+  }
 }
 
 :root {
-  --background: oklch(0.98 0.005 280);
+  --glass-bg: oklch(1 0 0 / 0.5);
+  --glass-border: oklch(0.9 0.02 260 / 0.6);
+  --glass-blur: 20px;
+  --theme-wallpaper: none;
+  --background: oklch(0.97 0.008 260);
   --foreground: oklch(0.15 0.02 280);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.15 0.02 280);
@@ -133,7 +144,10 @@
 }
 
 .dark {
-  --background: oklch(0.12 0.02 280);
+  --glass-bg: oklch(0.14 0.008 260 / 0.45);
+  --glass-border: oklch(0.35 0.02 260 / 0.25);
+  --glass-blur: 16px;
+  --background: oklch(0.11 0.005 260);
   --foreground: oklch(0.95 0.01 280);
   --card: oklch(0.16 0.03 280);
   --card-foreground: oklch(0.95 0.01 280);
@@ -222,3 +236,46 @@
 .dark .card-hover:hover {
   box-shadow: 0 8px 24px oklch(0 0 0 / 0.3);
 }
+
+/* Glassmorphism */
+.glass-panel {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+
+.glass-panel-hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.glass-panel-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px oklch(0 0 0 / 0.12);
+  border-color: oklch(from var(--primary) l c h / 0.3);
+}
+
+.glass-sidebar {
+  background: var(--sidebar);
+  border-right: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+
+.bg-wallpaper {
+  background-image: var(--theme-wallpaper);
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+.stagger-5 { animation-delay: 0.25s; }
+.stagger-6 { animation-delay: 0.3s; }

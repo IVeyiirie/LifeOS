@@ -13,6 +13,8 @@ export interface AppSettings {
   deepseekApiKey: string;
   learningMode: boolean;
   theme: "dark" | "light" | "system";
+  activeThemeId: string;
+  displayName: string;
   digestEnabled: boolean;
   autoSync: boolean;
 }
@@ -24,6 +26,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   deepseekApiKey: "",
   learningMode: false,
   theme: "dark",
+  activeThemeId: "dark-neutral",
+  displayName: "You",
   digestEnabled: true,
   autoSync: true,
 };
@@ -46,7 +50,8 @@ export function readSettings(): AppSettings {
     return {
       ...DEFAULT_SETTINGS,
       ...saved,
-      // Deepseek key: file setting takes priority over env
+      activeThemeId: saved.activeThemeId ?? DEFAULT_SETTINGS.activeThemeId,
+      displayName: saved.displayName ?? DEFAULT_SETTINGS.displayName,
       deepseekApiKey: saved.deepseekApiKey || process.env.DEEPSEEK_API_KEY || "",
     };
   } catch {

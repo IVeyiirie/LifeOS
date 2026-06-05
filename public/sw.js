@@ -1,14 +1,19 @@
 // public/sw.js — Manual service worker for Life OS PWA
 // Cache strategies implemented without Workbox (Turbopack-compatible)
 
-const STATIC_CACHE = "life-os-static-v1";
-const NAV_CACHE = "life-os-nav-v1";
-const ASSET_CACHE = "life-os-assets-v1";
+const STATIC_CACHE = "life-os-static-v2";
+const NAV_CACHE = "life-os-nav-v2";
+const ASSET_CACHE = "life-os-assets-v2";
+const API_CACHE = "life-os-api-v2";
 
 // Assets to pre-cache on install (critical boot path)
 const PRECACHE_URLS = [
   "/",
   "/dashboard",
+  "/dashboard/notes",
+  "/dashboard/habits",
+  "/dashboard/flashcards/review",
+  "/dashboard/journal",
 ];
 
 // Install: pre-cache critical pages
@@ -34,7 +39,8 @@ self.addEventListener("activate", (event) => {
             return (
               key !== STATIC_CACHE &&
               key !== NAV_CACHE &&
-              key !== ASSET_CACHE
+              key !== ASSET_CACHE &&
+              key !== API_CACHE
             );
           })
           .map((key) => caches.delete(key))
@@ -55,13 +61,14 @@ self.addEventListener("fetch", (event) => {
   // Service worker script itself — never cache
   if (url.pathname === "/sw.js") return;
 
-  // API requests — network only (no caching)
+  // API requests — stale-while-revalidate for read-only GET endpoints
   if (url.pathname.startsWith("/api/")) {
+    if (request.method === "GET" && isCacheableApi(url.pathname)) {
+      event.respondWith(staleWhileRevalidate(request, API_CACHE));
+      return;
+    }
     event.respondWith(fetch(request).catch(() => {
-      return new Response(JSON.stringify({ error: "Offline" }), {
-        status: 503,
-        headers: { "Content-Type": "application/json" },
-      });
+      return cachedApiFallback(request, API_CACHE);
     }));
     return;
   }
@@ -158,4 +165,52 @@ async function networkFirst(request, cacheName) {
 
     return new Response("Offline", { status: 503 });
   }
+}
+
+function isCacheableApi(pathname) {
+  return (
+    pathname === "/api/notes" ||
+    pathname === "/api/habits" ||
+    pathname === "/api/goals" ||
+    pathname === "/api/tasks" ||
+    pathname.startsWith("/api/flashcards") ||
+    pathname === "/api/health"
+  );
+}
+
+async function staleWhileRevalidate(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+
+  const networkFetch = fetch(request)
+    .then((response) => {
+      if (response.ok) {
+        cache.put(request, response.clone());
+      }
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    networkFetch.catch(() => {});
+    return cached;
+  }
+
+  const response = await networkFetch;
+  if (response) return response;
+
+  return new Response(JSON.stringify({ error: "Offline" }), {
+    status: 503,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+async function cachedApiFallback(request, cacheName) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+
+  return new Response(JSON.stringify({ error: "Offline" }), {
+    status: 503,
+    headers: { "Content-Type": "application/json" },
+  });
 }

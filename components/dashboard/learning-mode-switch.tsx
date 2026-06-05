@@ -1,12 +1,23 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import { Sparkles, Brain, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function LearningModeSwitch() {
   const [enabled, setEnabled] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    fetch("/api/learning-mode")
+      .then((res) => res.json())
+      .then((data) => {
+        if (typeof data.enabled === "boolean") setEnabled(data.enabled);
+      })
+      .catch(() => {})
+      .finally(() => setLoaded(true));
+  }, []);
 
   const toggle = () => {
     startTransition(async () => {
@@ -28,7 +39,7 @@ export default function LearningModeSwitch() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="rounded-xl border border-border/50 bg-card/50 p-5 card-hover"
+      className="rounded-2xl glass-panel p-5 card-hover"
     >
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3">
@@ -58,7 +69,7 @@ export default function LearningModeSwitch() {
         </div>
         <button
           onClick={toggle}
-          disabled={isPending}
+          disabled={isPending || !loaded}
           className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30 ${
             enabled ? "bg-primary" : "bg-muted"
           }`}

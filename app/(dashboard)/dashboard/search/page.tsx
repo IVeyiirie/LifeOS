@@ -1,30 +1,74 @@
 import { FileText, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import SearchBar from "@/components/search/search-bar";
-import { searchNotes } from "@/lib/search";
+import { searchNotes, searchSemantic } from "@/lib/search";
+import type { SearchResult } from "@/lib/search";
+
+type SearchMode = "fulltext" | "semantic" | "hybrid";
+
+async function runSearch(
+  query: string,
+  mode: SearchMode,
+  limit: number,
+  offset: number,
+): Promise<{ results: SearchResult[]; total: number }> {
+  if (mode === "semantic") {
+    return searchSemantic(query, limit, offset);
+  }
+
+  if (mode === "hybrid") {
+    const [fulltext, semantic] = await Promise.all([
+      searchNotes(query, limit * 2, 0),
+      searchSemantic(query, limit * 2, 0),
+    ]);
+
+    const merged = new Map<string, SearchResult>();
+    for (const r of fulltext.results) {
+      merged.set(r.slug, { ...r, score: r.score * 0.6 });
+    }
+    for (const r of semantic.results) {
+      const existing = merged.get(r.slug);
+      if (existing) {
+        existing.score = Math.max(existing.score, r.score * 0.4);
+      } else {
+        merged.set(r.slug, { ...r, score: r.score * 0.4 });
+      }
+    }
+
+    const sorted = Array.from(merged.values())
+      .sort((a, b) => b.score - a.score)
+      .slice(offset, offset + limit);
+
+    return { results: sorted, total: merged.size };
+  }
+
+  return searchNotes(query, limit, offset);
+}
 
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; mode?: string }>;
 }) {
-  const { q } = await searchParams;
+  const { q, mode: modeParam } = await searchParams;
   const query = q?.trim() ?? "";
+  const mode = (["fulltext", "semantic", "hybrid"].includes(modeParam ?? "")
+    ? modeParam
+    : "fulltext") as SearchMode;
 
-  let results: Awaited<ReturnType<typeof searchNotes>>["results"] = [];
+  let results: SearchResult[] = [];
   let total = 0;
   let searched = false;
 
   if (query.length >= 1) {
     searched = true;
-    const data = await searchNotes(query, 20, 0);
+    const data = await runSearch(query, mode, 20, 0);
     results = data.results;
     total = data.total;
   }
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header */}
       <div>
         <div className="flex items-center gap-2 mb-1">
           <SearchIcon className="w-5 h-5 text-primary" />
@@ -35,22 +79,21 @@ export default async function SearchPage({
         </p>
       </div>
 
-      {/* Search bar */}
-      <SearchBar initialQuery={query} />
+      <SearchBar initialQuery={query} initialMode={mode} />
 
-      {/* Results */}
       {searched && (
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
             {total} result{total !== 1 ? "s" : ""} for &quot;{query}&quot;
+            {mode !== "fulltext" && (
+              <span className="ml-1 text-xs uppercase tracking-wide">({mode})</span>
+            )}
           </p>
 
           {results.length === 0 ? (
             <div className="text-center py-16 rounded-xl border border-dashed border-border/60">
               <FileText className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">
-                No results found
-              </p>
+              <p className="text-sm text-muted-foreground">No results found</p>
             </div>
           ) : (
             <div className="grid gap-3">
@@ -102,7 +145,7 @@ export default async function SearchPage({
           <SearchIcon className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4" />
           <h2 className="text-lg font-semibold mb-1">Search your notes</h2>
           <p className="text-sm text-muted-foreground">
-            Type above to search titles and content
+            Type above to search — use semantic or hybrid when Learning Mode is on
           </p>
         </div>
       )}

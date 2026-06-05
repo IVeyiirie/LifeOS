@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp, FileText } from "lucide-react";
 import { getFilledTemplate } from "@/lib/notes/templates";
 import MarkdownEditor from "@/components/editor/markdown-editor";
@@ -19,14 +20,22 @@ interface NewNoteFormProps {
 }
 
 export default function NewNoteForm({ templates }: NewNoteFormProps) {
-  const [selectedTemplateId, setSelectedTemplateId] = useState("blank");
-  const [showTemplates, setShowTemplates] = useState(true);
+  const searchParams = useSearchParams();
+  const templateParam = searchParams.get("template");
+  const titleParam = searchParams.get("title");
+
+  const [selectedTemplateId, setSelectedTemplateId] = useState(
+    templateParam && templates.some((t) => t.id === templateParam)
+      ? templateParam
+      : "blank",
+  );
+  const [showTemplates, setShowTemplates] = useState(!templateParam);
 
   // Derive initial content from the selected template.
   // Use useMemo so we only recompute when the template id changes.
   const initialContent = useMemo(
-    () => getFilledTemplate(selectedTemplateId, ""),
-    [selectedTemplateId],
+    () => getFilledTemplate(selectedTemplateId, titleParam ?? ""),
+    [selectedTemplateId, titleParam],
   );
 
   // Increment counter on template change to force MarkdownEditor re-mount.
@@ -74,7 +83,7 @@ export default function NewNoteForm({ templates }: NewNoteFormProps) {
       {/* Editor — key forces re-mount on template change */}
       <MarkdownEditor
         key={editorKey}
-        initialTitle=""
+        initialTitle={titleParam ?? ""}
         initialContent={initialContent}
         mode="create"
       />

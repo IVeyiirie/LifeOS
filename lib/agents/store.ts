@@ -100,6 +100,19 @@ export function getAgent(id: string): AgentDefinition | undefined {
 }
 
 /**
+ * Create or replace an agent definition.
+ */
+export function createAgent(data: AgentDefinition): AgentDefinition {
+  ensureDefinitionsDir();
+  writeFileSync(
+    definitionFilePath(data.id),
+    JSON.stringify(data, null, 2),
+    "utf-8",
+  );
+  return data;
+}
+
+/**
  * Update an existing agent definition (partial merge).
  */
 export function updateAgent(

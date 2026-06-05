@@ -4,6 +4,7 @@ import { ArrowLeft, Edit3, Calendar, FileText, Link2 } from "lucide-react";
 import { readNoteFile } from "@/lib/notes/fs";
 import { getBacklinks } from "@/lib/notes/backlinks";
 import MarkdownRenderer from "@/components/editor/markdown-renderer";
+import NoteActionsPanel from "@/components/notes/note-actions-panel";
 
 export default async function NotePage({
   params,
@@ -61,11 +62,16 @@ export default async function NotePage({
       {/* Divider */}
       <div className="border-t border-border/40" />
 
-      {/* Content */}
-      <MarkdownRenderer content={note.content} />
-
-      {/* Backlinks */}
-      <BacklinksSection slug={slug} />
+      {/* Content + side panel */}
+      <div className="grid lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2">
+          <MarkdownRenderer content={note.content} />
+          <BacklinksSection slug={slug} />
+        </div>
+        <aside className="lg:col-span-1">
+          <NoteActionsPanel slug={slug} title={note.title} content={note.content} />
+        </aside>
+      </div>
     </div>
   );
 }

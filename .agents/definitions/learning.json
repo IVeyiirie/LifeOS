@@ -1,0 +1,14 @@
+{
+  "id": "learning",
+  "name": "Learning Companion",
+  "description": "Reads recent notes and auto-generates flashcards from educational content.",
+  "schedule": "0 20 * * *",
+  "triggers": [
+    "NoteCreated",
+    "NoteUpdated"
+  ],
+  "enabled": true,
+  "status": "idle",
+  "runCount": 0,
+  "errorCount": 0
+}

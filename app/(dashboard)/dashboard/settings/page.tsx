@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Key, Brain, Eye, Bell, Check } from "lucide-react";
+import { Key, Brain, Bell, Check } from "lucide-react";
+import ThemeSettings from "@/components/settings/theme-settings";
 
 interface SettingsData {
   deepseekApiKey: string;
@@ -68,7 +69,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="max-w-2xl space-y-8">
+    <div className="max-w-3xl space-y-8 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
@@ -146,24 +147,8 @@ export default function SettingsPage() {
         </div>
       </Section>
 
-      {/* Appearance */}
-      <Section icon={<Eye className="w-4 h-4" />} title="Appearance">
-        <div className="flex gap-2">
-          {(["dark", "light", "system"] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => saveSettings({ theme: t as any })}
-              className={`flex-1 px-4 py-2.5 text-sm rounded-xl border transition-all capitalize ${
-                (settings?.theme ?? "dark") === t
-                  ? "border-primary/50 bg-primary/5 text-primary font-medium"
-                  : "border-border/50 text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-      </Section>
+      {/* Themes & Profile */}
+      <ThemeSettings />
 
       {/* About */}
       <Section icon={<Bell className="w-4 h-4" />} title="About">
@@ -189,7 +174,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border/50 bg-card/50 p-5">
+    <div className="rounded-2xl glass-panel p-5">
       <div className="flex items-center gap-2 mb-4">
         <div className="text-primary">{icon}</div>
         <h2 className="font-semibold text-sm">{title}</h2>

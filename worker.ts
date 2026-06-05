@@ -12,6 +12,9 @@ import { executeAgent } from "@/lib/agents/runtime";
 
 console.log("[Worker] Starting Life OS background worker...");
 
+import { initializeLifeOS } from "@/lib/startup";
+initializeLifeOS();
+
 // Import automation worker setup — starts scheduler and creates automation worker
 import "./lib/automation/worker-setup";
 

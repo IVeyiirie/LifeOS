@@ -17,12 +17,14 @@ export async function GET() {
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
-    const { deepseekApiKey, learningMode, theme, digestEnabled, autoSync } = body;
+    const { deepseekApiKey, learningMode, theme, activeThemeId, displayName, digestEnabled, autoSync } = body;
 
     const update: Record<string, unknown> = {};
     if (typeof deepseekApiKey === "string") update.deepseekApiKey = deepseekApiKey;
     if (typeof learningMode === "boolean") update.learningMode = learningMode;
     if (theme === "dark" || theme === "light" || theme === "system") update.theme = theme;
+    if (typeof activeThemeId === "string") update.activeThemeId = activeThemeId;
+    if (typeof displayName === "string") update.displayName = displayName;
     if (typeof digestEnabled === "boolean") update.digestEnabled = digestEnabled;
     if (typeof autoSync === "boolean") update.autoSync = autoSync;
 
