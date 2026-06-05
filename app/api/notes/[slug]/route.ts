@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { resolveLearningMode } from "@/lib/api/learning-mode";
+import { resolveAutoSync } from "@/lib/api/auto-sync";
 import {
   noteSlugSchema,
   readNoteFile,
@@ -60,11 +61,13 @@ export async function PUT(request: Request, context: RouteContext) {
   const markdown = formatNoteMarkdown(title, content);
   const note = await writeNoteFile(parsedSlug.data, markdown);
   const learningMode = await resolveLearningMode(request);
+  const autoSync = resolveAutoSync();
   const sync = await syncNoteStores({
     slug: note.slug,
     title: note.title,
     content: note.content,
     learningMode,
+    autoSync,
   });
 
   return NextResponse.json({ note, sync });

@@ -4,14 +4,20 @@ import {
   Brain,
   Sparkles,
   BookOpen,
-  Network,
   Activity,
-  Target,
-  MessageSquare,
   Check,
 } from "lucide-react";
-import { HeroIllustration, NotesIllustration, HabitsIllustration, GoalsIllustration, GraphIllustration, AIIllustration } from "@/components/illustrations/line-art";
+import {
+  HeroIllustration,
+  NotesIllustration,
+  HabitsIllustration,
+  GoalsIllustration,
+  GraphIllustration,
+  AIIllustration,
+  ReviewIllustration,
+} from "@/components/illustrations/line-art";
 import { AnimatedBackground } from "@/components/layout/animated-background";
+import GlassPanel from "@/components/layout/glass-panel";
 
 const FEATURES = [
   { Illustration: NotesIllustration, title: "Smart Notes", desc: "Markdown with wikilinks, templates, and a beautiful editor that thinks with you." },
@@ -19,7 +25,7 @@ const FEATURES = [
   { Illustration: GoalsIllustration, title: "Goals & Tasks", desc: "Milestones linked to habits and notes — turn intentions into measurable progress." },
   { Illustration: GraphIllustration, title: "Knowledge Graph", desc: "Visualize how ideas connect. Discover patterns across your entire knowledge base." },
   { Illustration: AIIllustration, title: "AI Companion", desc: "Chat, Socratic tutoring, auto-generated flashcards, and autonomous learning agents." },
-  { icon: Sparkles, title: "Daily Review", desc: "Due cards, habits, journal prompts, and a Pomodoro timer — your daily ritual." },
+  { Illustration: ReviewIllustration, title: "Daily Review", desc: "Due cards, habits, journal prompts, and a Pomodoro timer — your daily ritual." },
 ];
 
 const BENEFITS = [
@@ -138,24 +144,22 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {FEATURES.map((feature, i) => (
-              <div
+              <GlassPanel
                 key={feature.title}
-                className={`glass-panel glass-panel-hover animate-fade-in-up stagger-${i + 1}`}
+                hover
+                padding="md"
+                className={`flex flex-col h-full animate-fade-in-up stagger-${i + 1}`}
               >
-                <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-                  {"icon" in feature && feature.icon ? (
-                    <feature.icon className="w-7 h-7 text-primary" />
-                  ) : (
-                    <feature.Illustration className="w-10 h-10" />
-                  )}
+                <div className="mb-5 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/10">
+                  <feature.Illustration className="h-11 w-11 shrink-0 text-primary" />
                 </div>
-                <h3 className="font-semibold text-lg mb-2">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
+                <h3 className="mb-2 text-lg font-semibold">{feature.title}</h3>
+                <p className="flex-1 text-sm leading-relaxed text-muted-foreground">
                   {feature.desc}
                 </p>
-              </div>
+              </GlassPanel>
             ))}
           </div>
         </div>
@@ -174,12 +178,14 @@ export default function Home() {
                   </div>
                   <span className="text-xl font-semibold">Life OS Dashboard</span>
                 </div>
-                <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                <div className="mx-auto grid max-w-md grid-cols-3 gap-3">
                   {[NotesIllustration, HabitsIllustration, GoalsIllustration].map((Ill, i) => (
-                    <div key={i} className="glass-panel p-4 flex flex-col items-center gap-2">
-                      <Ill className="w-8 h-8" />
+                    <GlassPanel key={i} padding="sm" className="flex flex-col items-center gap-3">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+                        <Ill className="h-8 w-8 shrink-0 text-primary" />
+                      </div>
                       <div className="h-1.5 w-full rounded-full bg-muted" />
-                    </div>
+                    </GlassPanel>
                   ))}
                 </div>
                 <p className="text-sm text-muted-foreground mt-6">

@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Key, Brain, Bell, Check } from "lucide-react";
+import { Key, Brain, Bell, Check, Palette, BarChart3 } from "lucide-react";
 import ThemeSettings from "@/components/settings/theme-settings";
+import AiUsagePanel from "@/components/settings/ai-usage-panel";
+import { HindsightConnectionTest } from "@/components/settings/hindsight-connection-test";
 
 interface SettingsData {
   deepseekApiKey: string;
@@ -123,15 +125,36 @@ export default function SettingsPage() {
         </div>
       </Section>
 
+      {/* AI Usage */}
+      <Section icon={<BarChart3 className="w-4 h-4" />} title="AI Usage">
+        <AiUsagePanel />
+      </Section>
+
       {/* Features */}
       <Section icon={<Brain className="w-4 h-4" />} title="Features">
         <div className="space-y-4">
           <ToggleRow
             label="Learning Mode"
-            description="Enable vector embeddings and Hindsight memory for AI-powered note search and recall"
+            description="Index notes into Hindsight memory + Qdrant. Enables Memory search and richer AI recall."
             checked={settings?.learningMode ?? false}
             onChange={(v) => saveSettings({ learningMode: v as any })}
           />
+          {settings?.learningMode && (
+            <div className="space-y-3">
+              <HindsightConnectionTest />
+              <p className="text-xs text-muted-foreground pl-1">
+                Hindsight UI:{" "}
+                <a
+                  href="http://localhost:9999"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  localhost:9999
+                </a>
+              </p>
+            </div>
+          )}
           <ToggleRow
             label="AI Digest"
             description="Generate daily/weekly AI summaries of your habits, flashcards, and notes"
@@ -148,7 +171,9 @@ export default function SettingsPage() {
       </Section>
 
       {/* Themes & Profile */}
-      <ThemeSettings />
+      <Section icon={<Palette className="w-4 h-4" />} title="Themes & Profile">
+        <ThemeSettings embedded />
+      </Section>
 
       {/* About */}
       <Section icon={<Bell className="w-4 h-4" />} title="About">

@@ -9,7 +9,8 @@
 
 import { getEnabledRules, updateRule } from "@/lib/automation/store";
 import type { AutomationRule, CronTrigger } from "@/lib/automation/types";
-import { automationQueue } from "@/lib/queue";
+import { getAutomationQueue } from "@/lib/queue";
+import { executeActions } from "@/lib/automation/actions";
 
 // ── State ──────────────────────────────────────────────────────────
 
@@ -99,19 +100,29 @@ async function checkCronRules(): Promise<void> {
           `[Scheduler] Dispatching rule: "${rule.name}" (${rule.id})`,
         );
 
-        await automationQueue.add(
-          `rule-${rule.id}-${Date.now()}`,
-          { ruleId: rule.id, type: "cron" },
-          {
-            removeOnComplete: 100,
-            removeOnFail: 1000,
-          },
-        );
-
-        updateRule(rule.id, {
-          lastRunAt: now.toISOString(),
-          runCount: (rule.runCount || 0) + 1,
-        });
+        const queue = await getAutomationQueue();
+        if (queue) {
+          await queue.add(
+            `rule-${rule.id}-${Date.now()}`,
+            { ruleId: rule.id, type: "cron" },
+            {
+              removeOnComplete: 100,
+              removeOnFail: 1000,
+            },
+          );
+          updateRule(rule.id, {
+            lastRunAt: now.toISOString(),
+            runCount: (rule.runCount || 0) + 1,
+          });
+        } else {
+          const results = await executeActions(rule, rule.actions);
+          const allOk = results.every((r) => r.success);
+          updateRule(rule.id, {
+            lastRunAt: now.toISOString(),
+            lastRunSuccess: allOk,
+            runCount: (rule.runCount || 0) + 1,
+          });
+        }
       }
     } catch (e) {
       console.error(

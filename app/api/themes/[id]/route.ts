@@ -3,10 +3,10 @@ import {
   getTheme,
   saveCustomTheme,
   deleteCustomTheme,
-  createCustomTheme,
-  getThemeWallpaperPath,
+  isBuiltinThemeId,
+  isCustomThemeOnDisk,
 } from "@/lib/themes/store";
-import { readFileSync } from "node:fs";
+import { readSettings, writeSettings } from "@/lib/settings/store";
 import type { ThemeDefinition } from "@/lib/themes/types";
 
 export async function GET(
@@ -25,7 +25,7 @@ export async function PUT(
 ) {
   const { id } = await params;
   const existing = getTheme(id);
-  if (!existing || existing.type === "builtin") {
+  if (!existing || isBuiltinThemeId(id)) {
     return NextResponse.json({ error: "Cannot edit builtin theme" }, { status: 400 });
   }
 
@@ -39,8 +39,23 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  if (!deleteCustomTheme(id)) {
-    return NextResponse.json({ error: "Cannot delete" }, { status: 400 });
+  if (isBuiltinThemeId(id)) {
+    return NextResponse.json({ error: "Cannot delete built-in theme" }, { status: 400 });
   }
-  return NextResponse.json({ deleted: true });
+  if (!isCustomThemeOnDisk(id)) {
+    return NextResponse.json({ error: "Theme not found" }, { status: 404 });
+  }
+  if (!deleteCustomTheme(id)) {
+    return NextResponse.json({ error: "Failed to delete theme" }, { status: 500 });
+  }
+
+  const settings = readSettings();
+  const fallbackThemeId = "dark-neutral";
+  let activeThemeId = settings.activeThemeId;
+  if (settings.activeThemeId === id) {
+    writeSettings({ activeThemeId: fallbackThemeId });
+    activeThemeId = fallbackThemeId;
+  }
+
+  return NextResponse.json({ deleted: true, activeThemeId });
 }

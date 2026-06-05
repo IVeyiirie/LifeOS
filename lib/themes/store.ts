@@ -6,6 +6,7 @@ import {
   readdirSync,
   copyFileSync,
   rmSync,
+  unlinkSync,
 } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -17,6 +18,25 @@ const UPLOADS_DIR = path.join(process.cwd(), "data", "uploads");
 
 function ensureThemesDir() {
   if (!existsSync(THEMES_DIR)) mkdirSync(THEMES_DIR, { recursive: true });
+}
+
+function resolveWallpaperUrl(id: string): string | undefined {
+  const dir = path.join(THEMES_DIR, id);
+  for (const file of ["wallpaper.png", "wallpaper.jpg", "wallpaper.webp"]) {
+    if (existsSync(path.join(dir, file))) {
+      return `/api/themes/${id}/wallpaper`;
+    }
+  }
+  return undefined;
+}
+
+export function isBuiltinThemeId(id: string): boolean {
+  return Boolean(getBuiltinTheme(id));
+}
+
+export function isCustomThemeOnDisk(id: string): boolean {
+  if (isBuiltinThemeId(id)) return false;
+  return existsSync(path.join(THEMES_DIR, id, "theme.json"));
 }
 
 export function listThemes(): ThemeDefinition[] {
@@ -33,7 +53,7 @@ export function listCustomThemes(): ThemeDefinition[] {
   const themes: ThemeDefinition[] = [];
   for (const id of dirs) {
     const theme = getTheme(id);
-    if (theme && theme.type === "custom") themes.push(theme);
+    if (theme) themes.push(theme);
   }
   return themes;
 }
@@ -48,13 +68,9 @@ export function getTheme(id: string): ThemeDefinition | undefined {
 
   try {
     const theme = JSON.parse(readFileSync(themePath, "utf-8")) as ThemeDefinition;
-    const wallpaperPath = path.join(THEMES_DIR, id, "wallpaper.png");
-    const wallpaperJpg = path.join(THEMES_DIR, id, "wallpaper.jpg");
-    if (existsSync(wallpaperPath)) {
-      theme.wallpaper = `/api/themes/${id}/wallpaper`;
-    } else if (existsSync(wallpaperJpg)) {
-      theme.wallpaper = `/api/themes/${id}/wallpaper`;
-    }
+    theme.id = id;
+    theme.type = "custom";
+    theme.wallpaper = resolveWallpaperUrl(id);
     return theme;
   } catch {
     return undefined;
@@ -66,17 +82,18 @@ export function saveCustomTheme(theme: ThemeDefinition): ThemeDefinition {
   const dir = path.join(THEMES_DIR, theme.id);
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
 
-  const toSave = { ...theme, type: "custom" as const };
+  const { wallpaper: _wallpaper, ...rest } = theme;
+  const toSave = { ...rest, type: "custom" as const };
   writeFileSync(path.join(dir, "theme.json"), JSON.stringify(toSave, null, 2), "utf-8");
   return getTheme(theme.id)!;
 }
 
 export function deleteCustomTheme(id: string): boolean {
-  if (getBuiltinTheme(id)) return false;
+  if (isBuiltinThemeId(id)) return false;
   const dir = path.join(THEMES_DIR, id);
   if (!existsSync(dir)) return false;
   rmSync(dir, { recursive: true, force: true });
-  return true;
+  return !existsSync(dir);
 }
 
 export function createCustomTheme(
@@ -87,7 +104,7 @@ export function createCustomTheme(
   const base = getBuiltinTheme(baseThemeId) ?? BUILTIN_THEMES[0]!;
   const theme: ThemeDefinition = {
     ...base,
-    id: `custom-${crypto.randomUUID().slice(0, 8)}`,
+    id: `custom-${crypto.randomUUID()}`,
     name,
     type: "custom",
     mode,
@@ -109,8 +126,25 @@ export function saveThemeWallpaper(id: string, sourcePath: string): void {
   ensureThemesDir();
   const dir = path.join(THEMES_DIR, id);
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+  removeThemeWallpaperFiles(id);
   const ext = path.extname(sourcePath) || ".png";
   copyFileSync(sourcePath, path.join(dir, `wallpaper${ext}`));
+}
+
+function removeThemeWallpaperFiles(id: string): void {
+  const dir = path.join(THEMES_DIR, id);
+  for (const file of ["wallpaper.png", "wallpaper.jpg", "wallpaper.webp"]) {
+    const p = path.join(dir, file);
+    if (existsSync(p)) unlinkSync(p);
+  }
+}
+
+export function removeThemeWallpaper(id: string): boolean {
+  if (isBuiltinThemeId(id)) return false;
+  const dir = path.join(THEMES_DIR, id);
+  if (!existsSync(dir)) return false;
+  removeThemeWallpaperFiles(id);
+  return true;
 }
 
 export function getAvatarPath(): string | null {

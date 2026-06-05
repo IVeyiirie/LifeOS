@@ -59,13 +59,20 @@ export default function RoutineRunner() {
     setStepIndex(0);
   }
 
+  function finishRoutine() {
+    if (active) {
+      fetch(`/api/day-engine/routines/${active.id}/complete`, { method: "POST" }).catch(() => {});
+    }
+    setActiveId(null);
+    setStepIndex(0);
+  }
+
   function nextStep() {
     if (!active) return;
     if (stepIndex < active.steps.length - 1) {
       setStepIndex((i) => i + 1);
     } else {
-      setActiveId(null);
-      setStepIndex(0);
+      finishRoutine();
     }
   }
 
@@ -76,7 +83,7 @@ export default function RoutineRunner() {
         <div className="glass-panel p-8 text-center">
           <Check className="w-12 h-12 text-success mx-auto mb-3" />
           <p className="font-semibold">Routine complete!</p>
-          <button onClick={() => setActiveId(null)} className="mt-4 text-sm text-primary">
+          <button onClick={finishRoutine} className="mt-4 text-sm text-primary">
             Done
           </button>
         </div>

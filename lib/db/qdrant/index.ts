@@ -1,8 +1,8 @@
 import { QdrantClient } from "@qdrant/js-client-rest";
+import { isConnectionError } from "@/lib/db/connection-utils";
 export type { QdrantClient };
 
 let client: QdrantClient | null = null;
-let clientDisabled = false;
 
 const COLLECTION_NAME = "life_os_notes";
 
@@ -12,14 +12,32 @@ const COLLECTION_NAME = "life_os_notes";
  */
 export const VECTOR_SIZE = 1024;
 
+function resetClient(): void {
+  client = null;
+}
+
 function getClient(): QdrantClient | null {
-  if (clientDisabled) return null;
   const url = process.env.QDRANT_URL;
   if (!url) return null;
   if (!client) {
     client = new QdrantClient({ url });
   }
   return client;
+}
+
+async function withQdrantRetry<T>(fn: (c: QdrantClient) => Promise<T>): Promise<T> {
+  const c = getClient();
+  if (!c) throw new Error("Qdrant not configured");
+  try {
+    return await fn(c);
+  } catch (error) {
+    if (!isConnectionError(error)) throw error;
+    console.warn("[Qdrant] Connection lost — retrying with a fresh client");
+    resetClient();
+    const retry = getClient();
+    if (!retry) throw error;
+    return fn(retry);
+  }
 }
 
 export type QdrantSearchResult = {
@@ -191,17 +209,15 @@ export async function checkQdrant(): Promise<{
   ok: boolean;
   message?: string;
 }> {
-  const c = getClient();
-  if (!c) {
+  if (!process.env.QDRANT_URL) {
     return { ok: false, message: "QDRANT_URL not set" };
   }
   try {
-    await c.getCollections();
+    await withQdrantRetry((c) => c.getCollections());
     return { ok: true };
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Qdrant unreachable";
-    clientDisabled = true;
     return { ok: false, message };
   }
 }

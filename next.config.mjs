@@ -1,6 +1,27 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+
+  // Keep heavy native/server deps out of the dev bundle graph
+  serverExternalPackages: [
+    "neo4j-driver",
+    "pg",
+    "bullmq",
+    "@qdrant/js-client-rest",
+  ],
+
+  experimental: {
+    // Faster dev rebuilds + smaller graphs for icon/markdown-heavy imports
+    optimizePackageImports: [
+      "lucide-react",
+      "react-markdown",
+      "codemirror",
+      "@codemirror/lang-markdown",
+      "@codemirror/autocomplete",
+    ],
+    turbopackFileSystemCacheForDev: true,
+  },
+
   async headers() {
     return [
       {

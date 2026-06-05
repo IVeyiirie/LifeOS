@@ -19,7 +19,6 @@ export async function indexNoteForLearning(
   if (qdrant) {
     try {
       await qdrant.getCollections();
-      // No error means Qdrant is ready
     } catch (error) {
       messages.push(
         error instanceof Error ? error.message : "Qdrant check failed",
@@ -54,4 +53,17 @@ export async function indexNoteForLearning(
     ok: false,
     message: messages.join("; "),
   };
+}
+
+export async function recallLearningMemories(
+  query: string,
+  limit = 10,
+): Promise<
+  Array<{ id: string; text: string; type?: string | null; score?: number }>
+> {
+  const hindsight = createHindsightClient();
+  if (!hindsight) return [];
+
+  const { memories } = await hindsight.recall(query, { limit });
+  return memories;
 }

@@ -1,4 +1,5 @@
 import neo4j, { type Driver, type Session } from "neo4j-driver";
+import { isConnectionError } from "@/lib/db/connection-utils";
 
 export type Neo4jClient = {
   run: (
@@ -9,7 +10,6 @@ export type Neo4jClient = {
 };
 
 let driver: Driver | null = null;
-let driverDisabled = false;
 
 function parseNeo4jAuth(): { user: string; password: string } | null {
   const auth = process.env.NEO4J_AUTH;
@@ -24,29 +24,63 @@ function parseNeo4jAuth(): { user: string; password: string } | null {
   return null;
 }
 
+async function closeDriver(): Promise<void> {
+  if (!driver) return;
+  const current = driver;
+  driver = null;
+  await current.close().catch(() => undefined);
+}
+
+function createDriver(): Driver {
+  const uri = process.env.NEO4J_URI;
+  const auth = parseNeo4jAuth();
+  if (!uri || !auth) {
+    throw new Error("Neo4j not configured");
+  }
+  return neo4j.driver(uri, neo4j.auth.basic(auth.user, auth.password), {
+    maxConnectionLifetime: 3_600_000, // 1 hour — recycle before server idle timeout
+    connectionAcquisitionTimeout: 10_000,
+  });
+}
+
 function getDriver(): Driver | null {
-  if (driverDisabled) return null;
   const uri = process.env.NEO4J_URI;
   const auth = parseNeo4jAuth();
   if (!uri || !auth) return null;
   if (!driver) {
-    driver = neo4j.driver(uri, neo4j.auth.basic(auth.user, auth.password));
+    driver = createDriver();
   }
   return driver;
+}
+
+async function resetDriver(): Promise<void> {
+  await closeDriver();
+  getDriver();
 }
 
 async function withSession<T>(
   fn: (session: Session) => Promise<T>,
 ): Promise<T> {
-  const activeDriver = getDriver();
-  if (!activeDriver) {
-    throw new Error("Neo4j not configured");
-  }
-  const session = activeDriver.session();
+  const run = async (): Promise<T> => {
+    const activeDriver = getDriver();
+    if (!activeDriver) {
+      throw new Error("Neo4j not configured");
+    }
+    const session = activeDriver.session();
+    try {
+      return await fn(session);
+    } finally {
+      await session.close();
+    }
+  };
+
   try {
-    return await fn(session);
-  } finally {
-    await session.close();
+    return await run();
+  } catch (error) {
+    if (!isConnectionError(error)) throw error;
+    console.warn("[Neo4j] Connection lost — retrying with a fresh driver");
+    await resetDriver();
+    return run();
   }
 }
 
@@ -77,11 +111,6 @@ export async function checkNeo4j(): Promise<{ ok: boolean; message?: string }> {
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Neo4j unreachable";
-    driverDisabled = true;
-    if (driver) {
-      await driver.close().catch(() => undefined);
-      driver = null;
-    }
     return { ok: false, message };
   }
 }

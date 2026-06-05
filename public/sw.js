@@ -1,10 +1,12 @@
 // public/sw.js — Manual service worker for Life OS PWA
 // Cache strategies implemented without Workbox (Turbopack-compatible)
 
-const STATIC_CACHE = "life-os-static-v2";
-const NAV_CACHE = "life-os-nav-v2";
-const ASSET_CACHE = "life-os-assets-v2";
-const API_CACHE = "life-os-api-v2";
+const STATIC_CACHE = "life-os-static-v4";
+const NAV_CACHE = "life-os-nav-v4";
+const ASSET_CACHE = "life-os-assets-v4";
+const API_CACHE = "life-os-api-v4";
+
+const FETCH_TIMEOUT_MS = 15_000;
 
 // Assets to pre-cache on install (critical boot path)
 const PRECACHE_URLS = [
@@ -21,7 +23,6 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE).then((cache) => {
       return cache.addAll(PRECACHE_URLS).catch(() => {
-        // Individual URLs may fail — that's ok for install
         console.warn("SW: Some precache URLs failed");
       });
     })
@@ -50,6 +51,13 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Allow the app to trigger an immediate SW update
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 // Fetch: strategy routing
 self.addEventListener("fetch", (event) => {
   const { request } = event;
@@ -61,21 +69,32 @@ self.addEventListener("fetch", (event) => {
   // Service worker script itself — never cache
   if (url.pathname === "/sw.js") return;
 
-  // API requests — stale-while-revalidate for read-only GET endpoints
-  if (url.pathname.startsWith("/api/")) {
-    if (request.method === "GET" && isCacheableApi(url.pathname)) {
-      event.respondWith(staleWhileRevalidate(request, API_CACHE));
-      return;
-    }
-    event.respondWith(fetch(request).catch(() => {
-      return cachedApiFallback(request, API_CACHE);
-    }));
+  // Health + mutations — always hit network (never show stale offline state)
+  if (
+    url.pathname === "/api/health" ||
+    request.method !== "GET"
+  ) {
+    event.respondWith(
+      fetchWithTimeout(request).catch(() => networkErrorResponse(request))
+    );
     return;
   }
 
-  // Next.js static assets (JS/CSS) — cache-first
+  // API requests — stale-while-revalidate for read-only GET endpoints
+  if (url.pathname.startsWith("/api/")) {
+    if (isCacheableApi(url.pathname)) {
+      event.respondWith(staleWhileRevalidate(request, API_CACHE));
+      return;
+    }
+    event.respondWith(
+      fetchWithTimeout(request).catch(() => cachedApiFallback(request, API_CACHE))
+    );
+    return;
+  }
+
+  // Next.js static assets (JS/CSS) — network-first so deploys pick up new chunks
   if (url.pathname.startsWith("/_next/static/")) {
-    event.respondWith(cacheFirst(request, ASSET_CACHE));
+    event.respondWith(networkFirst(request, ASSET_CACHE));
     return;
   }
 
@@ -100,6 +119,16 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(networkFirst(request, STATIC_CACHE));
 });
 
+function fetchWithTimeout(request, timeoutMs = FETCH_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+function isCacheableResponse(response) {
+  return response && response.ok;
+}
+
 /**
  * Cache-First strategy: respond from cache if available, otherwise fetch and cache.
  */
@@ -108,14 +137,14 @@ async function cacheFirst(request, cacheName) {
   if (cached) return cached;
 
   try {
-    const response = await fetch(request);
-    if (response.ok) {
+    const response = await fetchWithTimeout(request);
+    if (isCacheableResponse(response)) {
       const cache = await caches.open(cacheName);
       cache.put(request, response.clone());
     }
     return response;
   } catch (error) {
-    return new Response("Offline", { status: 503 });
+    return networkErrorResponse(request);
   }
 }
 
@@ -124,8 +153,8 @@ async function cacheFirst(request, cacheName) {
  */
 async function networkFirst(request, cacheName) {
   try {
-    const response = await fetch(request);
-    if (response.ok) {
+    const response = await fetchWithTimeout(request);
+    if (isCacheableResponse(response)) {
       const cache = await caches.open(cacheName);
       cache.put(request, response.clone());
     }
@@ -134,37 +163,53 @@ async function networkFirst(request, cacheName) {
     const cached = await caches.match(request);
     if (cached) return cached;
 
-    // If it's a navigation and no cached page, show a basic offline page
     if (request.mode === "navigate") {
-      return new Response(
-        `<!DOCTYPE html>
+      return offlineNavigationResponse();
+    }
+
+    return new Response("Offline", { status: 503 });
+  }
+}
+
+function offlineNavigationResponse() {
+  return new Response(
+    `<!DOCTYPE html>
         <html>
-          <head><title>Offline — Life OS</title>
+          <head><title>Reconnecting — Life OS</title>
           <meta name="viewport" content="width=device-width, initial-scale=1">
+          <meta http-equiv="refresh" content="5">
           <style>
             body { font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: #09090b; color: #fafafa; }
-            .card { text-align: center; padding: 2rem; }
+            .card { text-align: center; padding: 2rem; max-width: 24rem; }
             h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
-            p { color: #a1a1aa; }
+            p { color: #a1a1aa; line-height: 1.5; }
+            button { margin-top: 1.25rem; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid #3f3f46; background: #18181b; color: #fafafa; cursor: pointer; }
           </style>
           </head>
           <body>
             <div class="card">
               <h1>Life OS</h1>
-              <p>You're offline. Your notes are safe on your device.</p>
-              <p style="font-size: 0.875rem; margin-top: 1rem;">Connect to the internet to sync and use AI features.</p>
+              <p>Can't reach the server right now. Retrying in a few seconds…</p>
+              <p style="font-size: 0.875rem; margin-top: 1rem;">If this persists, the app may have been idle a long time — try reloading.</p>
+              <button onclick="location.reload()">Reload now</button>
             </div>
           </body>
         </html>`,
-        {
-          status: 200,
-          headers: { "Content-Type": "text/html; charset=utf-8" },
-        }
-      );
+    {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
     }
+  );
+}
 
-    return new Response("Offline", { status: 503 });
+function networkErrorResponse(request) {
+  if (request.mode === "navigate") {
+    return offlineNavigationResponse();
   }
+  return new Response(JSON.stringify({ error: "Server unreachable" }), {
+    status: 503,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 function isCacheableApi(pathname) {
@@ -173,8 +218,7 @@ function isCacheableApi(pathname) {
     pathname === "/api/habits" ||
     pathname === "/api/goals" ||
     pathname === "/api/tasks" ||
-    pathname.startsWith("/api/flashcards") ||
-    pathname === "/api/health"
+    pathname.startsWith("/api/flashcards")
   );
 }
 
@@ -182,9 +226,9 @@ async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
 
-  const networkFetch = fetch(request)
+  const networkFetch = fetchWithTimeout(request)
     .then((response) => {
-      if (response.ok) {
+      if (isCacheableResponse(response)) {
         cache.put(request, response.clone());
       }
       return response;
@@ -199,7 +243,7 @@ async function staleWhileRevalidate(request, cacheName) {
   const response = await networkFetch;
   if (response) return response;
 
-  return new Response(JSON.stringify({ error: "Offline" }), {
+  return new Response(JSON.stringify({ error: "Server unreachable" }), {
     status: 503,
     headers: { "Content-Type": "application/json" },
   });
@@ -209,7 +253,7 @@ async function cachedApiFallback(request, cacheName) {
   const cached = await caches.match(request);
   if (cached) return cached;
 
-  return new Response(JSON.stringify({ error: "Offline" }), {
+  return new Response(JSON.stringify({ error: "Server unreachable" }), {
     status: 503,
     headers: { "Content-Type": "application/json" },
   });

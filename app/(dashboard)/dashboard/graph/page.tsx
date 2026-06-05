@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { ArrowLeft, Network } from "lucide-react";
-import ForceGraph from "@/components/graph/force-graph";
+import ForceGraphLazy from "@/components/graph/force-graph-lazy";
 
 export default function GraphPage() {
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header */}
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link
@@ -28,8 +27,7 @@ export default function GraphPage() {
         </div>
       </div>
 
-      {/* Graph */}
-      <ForceGraph />
+      <ForceGraphLazy />
     </div>
   );
 }

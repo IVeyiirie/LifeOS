@@ -5,7 +5,7 @@ import { extractWikilinks, slugifyNoteTitle } from "@/lib/notes/wikilinks";
 export interface GraphNode {
   id: string;
   label: string;
-  type: "note" | "habit" | "goal";
+  type: "note" | "habit" | "goal" | "task";
   group?: number;
 }
 
@@ -50,7 +50,7 @@ export async function getGraph(): Promise<GraphData> {
           nodeMap.set(ns, {
             id: ns,
             label: (row.nt as string) ?? ns,
-            type: (row.nl as string) === "Habit" ? "habit" : "note",
+            type: nodeTypeFromLabel(row.nl as string),
           });
         }
 
@@ -60,7 +60,7 @@ export async function getGraph(): Promise<GraphData> {
           nodeMap.set(ms, {
             id: ms,
             label: (row.mt as string) ?? ms,
-            type: (row.ml as string) === "Habit" ? "habit" : "note",
+            type: nodeTypeFromLabel(row.ml as string),
           });
         }
 
@@ -117,12 +117,14 @@ async function getGraphFromFilesystem(): Promise<GraphData> {
     }
   }
 
-  // Goals + habit-goal links
+  // Goals + habit/note links, tasks
   try {
     const { listGoals } = await import("@/lib/goals/fs");
     const { listHabits } = await import("@/lib/habits/fs");
+    const { listTasks } = await import("@/lib/tasks/fs");
     const goals = await listGoals();
     const habits = await listHabits();
+    const tasks = await listTasks();
 
     for (const goal of goals) {
       nodes.push({ id: `goal:${goal.slug}`, label: goal.title, type: "goal" });
@@ -137,12 +139,45 @@ async function getGraphFromFilesystem(): Promise<GraphData> {
           label: "supports",
         });
       }
+      for (const noteSlug of goal.linkedNotes) {
+        const note = nodes.find((n) => n.id === noteSlug);
+        if (note) {
+          links.push({
+            source: noteSlug,
+            target: `goal:${goal.slug}`,
+            label: "supports",
+          });
+        }
+      }
+    }
+
+    for (const task of tasks) {
+      if (!task.goalSlug) continue;
+      const goalId = `goal:${task.goalSlug}`;
+      if (!nodes.some((n) => n.id === goalId)) {
+        const goal = goals.find((g) => g.slug === task.goalSlug);
+        if (goal) nodes.push({ id: goalId, label: goal.title, type: "goal" });
+      }
+      nodes.push({ id: `task:${task.id}`, label: task.title, type: "task" });
+      links.push({
+        source: `task:${task.id}`,
+        target: goalId,
+        label: "supports",
+      });
     }
   } catch {
     // goals optional
   }
 
   return { nodes, links };
+}
+
+function nodeTypeFromLabel(label: string | undefined): GraphNode["type"] {
+  const l = (label ?? "Note").toLowerCase();
+  if (l === "habit") return "habit";
+  if (l === "goal") return "goal";
+  if (l === "task") return "task";
+  return "note";
 }
 
 /**

@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
+    "infra": "bash scripts/dev-infra.sh",
+    "infra:pull": "bash scripts/pull-infra.sh",
+    "infra:status": "bash scripts/infra-status.sh",
+    "infra:down": "docker compose down 2>/dev/null || docker-compose down",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

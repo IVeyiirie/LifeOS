@@ -17,6 +17,7 @@ services:
       NEO4J_AUTH: ${NEO4J_AUTH:-neo4j/lifeos_dev}
       QDRANT_URL: http://qdrant:6333
       HINDSIGHT_API_URL: http://hindsight:8888
+      HINDSIGHT_BANK_ID: ${HINDSIGHT_BANK_ID:-life-os}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       NOTES_PATH: /app/data/notes
       HABITS_PATH: /app/data/habits
@@ -90,6 +91,7 @@ services:
 
   # Hindsight — agent memory (https://github.com/vectorize-io/hindsight)
   # API: http://localhost:8888  |  UI: http://localhost:9999
+  # Full image (~9GB): local embeddings + reranker, works with Deepseek LLM only.
   hindsight:
     image: ghcr.io/vectorize-io/hindsight:latest
     container_name: life-os-hindsight
@@ -98,9 +100,12 @@ services:
       - "${HINDSIGHT_API_PORT:-8888}:8888"
       - "${HINDSIGHT_UI_PORT:-9999}:9999"
     environment:
-      HINDSIGHT_API_LLM_API_KEY: ${HINDSIGHT_API_LLM_API_KEY:-}
-      HINDSIGHT_API_LLM_PROVIDER: ${HINDSIGHT_API_LLM_PROVIDER:-openai}
-      HINDSIGHT_API_LLM_MODEL: ${HINDSIGHT_API_LLM_MODEL:-gpt-4o-mini}
+      HINDSIGHT_API_LLM_API_KEY: ${HINDSIGHT_API_LLM_API_KEY:-${DEEPSEEK_API_KEY:-}}
+      HINDSIGHT_API_LLM_PROVIDER: ${HINDSIGHT_API_LLM_PROVIDER:-deepseek}
+      HINDSIGHT_API_LLM_MODEL: ${HINDSIGHT_API_LLM_MODEL:-deepseek-v4-flash}
+      HINDSIGHT_API_LLM_BASE_URL: ${HINDSIGHT_API_LLM_BASE_URL:-https://api.deepseek.com}
+      HINDSIGHT_API_EMBEDDINGS_PROVIDER: ${HINDSIGHT_API_EMBEDDINGS_PROVIDER:-local}
+      HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL: ${HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL:-BAAI/bge-small-en-v1.5}
     volumes:
       - hindsight_data:/home/hindsight/.pg0
 

@@ -28,6 +28,12 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import MarkdownRenderer from "./markdown-renderer";
+import { SyncStatusToast } from "./sync-status-toast";
+import {
+  saveNoteOnline,
+  type NoteSaveResult,
+  type NoteSaveSyncStep,
+} from "@/lib/offline/note-drafts";
 
 interface MarkdownEditorProps {
   initialTitle?: string;
@@ -36,7 +42,7 @@ interface MarkdownEditorProps {
   mode?: "create" | "edit";
 }
 
-type SaveStatus = "idle" | "saving" | "saved" | "error";
+type SaveStatus = "idle" | "saving" | "saved" | "error" | "offline";
 
 // ─── Wikilink autocomplete source factory ────────────────────────────
 function wikilinkAutocompleteSource(
@@ -170,6 +176,8 @@ export default function MarkdownEditor({
   // Auto-save state
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [isDirty, setIsDirty] = useState(false);
+  const [lastSync, setLastSync] = useState<NoteSaveSyncStep[] | null>(null);
+  const [showSyncToast, setShowSyncToast] = useState(false);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const noteSlugRef = useRef<string | undefined>(slug);
   const hasCreatedRef = useRef(mode === "edit");
@@ -195,45 +203,48 @@ export default function MarkdownEditor({
 
   // ── Auto-save with debounce ──────────────────────────────────────
 
+  const applySaveResult = useCallback((result: NoteSaveResult) => {
+    if (result.ok) {
+      if (result.note.slug && !noteSlugRef.current) {
+        noteSlugRef.current = result.note.slug;
+        hasCreatedRef.current = true;
+      }
+      setSaveStatus("saved");
+      setIsDirty(false);
+      if (result.sync?.length) {
+        setLastSync(result.sync);
+        setShowSyncToast(true);
+      }
+      return true;
+    }
+    if (result.queued) {
+      setSaveStatus("offline");
+      setIsDirty(false);
+      window.dispatchEvent(new Event("note-draft-queued"));
+      return false;
+    }
+    setSaveStatus("error");
+    return false;
+  }, []);
+
   const performAutoSave = useCallback(async () => {
     const content = getContent();
     if (!title.trim()) return;
 
     setSaveStatus("saving");
 
-    try {
-      const currentSlug = noteSlugRef.current;
-      const isEdit = hasCreatedRef.current && (mode === "edit" || currentSlug);
-      const url = isEdit && currentSlug
-        ? `/api/notes/${currentSlug}`
-        : "/api/notes";
-      const method = isEdit && currentSlug ? "PUT" : "POST";
+    const currentSlug = noteSlugRef.current;
+    const isEdit = hasCreatedRef.current && (mode === "edit" || Boolean(currentSlug));
 
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim(),
-          content,
-        }),
-      });
+    const result = await saveNoteOnline({
+      slug: currentSlug,
+      title,
+      content,
+      isEdit,
+    });
 
-      if (res.ok) {
-        const data = await res.json();
-        // On first create, capture the slug for subsequent auto-saves
-        if (data.note?.slug && !noteSlugRef.current) {
-          noteSlugRef.current = data.note.slug;
-          hasCreatedRef.current = true;
-        }
-        setSaveStatus("saved");
-        setIsDirty(false);
-      } else {
-        setSaveStatus("error");
-      }
-    } catch {
-      setSaveStatus("error");
-    }
-  }, [title, mode, getContent]);
+    applySaveResult(result);
+  }, [title, mode, getContent, applySaveResult]);
 
   const triggerAutoSave = useCallback(() => {
     if (autoSaveTimerRef.current) {
@@ -346,35 +357,27 @@ export default function MarkdownEditor({
     setSaving(true);
     setSaved(false);
 
-    try {
-      const currentSlug = noteSlugRef.current;
-      const isEdit = mode === "edit" && currentSlug;
-      const url = isEdit ? `/api/notes/${currentSlug}` : "/api/notes";
-      const method = isEdit ? "PUT" : "POST";
+    const currentSlug = noteSlugRef.current;
+    const isEdit = mode === "edit" && Boolean(currentSlug);
 
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: title.trim(), content }),
-      });
+    const result = await saveNoteOnline({
+      slug: currentSlug,
+      title,
+      content,
+      isEdit,
+    });
 
-      if (res.ok) {
-        const data = await res.json();
-        const resolvedSlug = data.note?.slug || data.slug || slug;
-        setSaved(true);
-        setSaveStatus("saved");
-        setIsDirty(false);
-        setTimeout(() => {
-          router.push(`/dashboard/notes/${resolvedSlug}`);
-          router.refresh();
-        }, 600);
-      }
-    } catch (err) {
-      console.error("Save failed", err);
-    } finally {
-      setSaving(false);
+    if (applySaveResult(result) && result.ok) {
+      const resolvedSlug = result.note.slug || slug;
+      setSaved(true);
+      setTimeout(() => {
+        router.push(`/dashboard/notes/${resolvedSlug}`);
+        router.refresh();
+      }, 600);
     }
-  }, [title, mode, slug, getContent, router]);
+
+    setSaving(false);
+  }, [title, mode, slug, getContent, router, applySaveResult]);
 
   // ── Save status indicator helpers ─────────────────────────────────
 
@@ -386,8 +389,10 @@ export default function MarkdownEditor({
         return <CheckCircle2 className="w-3 h-3" />;
       case "error":
         return <AlertCircle className="w-3 h-3" />;
+      case "offline":
+        return <CloudOff className="w-3 h-3" />;
       default:
-        return isDirty ? <CloudOff className="w-3 h-3" /> : null;
+        return isDirty ? <AlertCircle className="w-3 h-3 opacity-50" /> : null;
     }
   };
 
@@ -399,6 +404,8 @@ export default function MarkdownEditor({
         return "Saved";
       case "error":
         return "Save failed";
+      case "offline":
+        return "Saved offline";
       default:
         return isDirty ? "Unsaved" : "";
     }
@@ -412,6 +419,8 @@ export default function MarkdownEditor({
         return "text-emerald-400";
       case "error":
         return "text-red-400";
+      case "offline":
+        return "text-amber-400";
       default:
         return isDirty ? "text-muted-foreground" : "text-transparent";
     }
@@ -436,6 +445,8 @@ export default function MarkdownEditor({
             onChange={(e) => {
               setTitle(e.target.value);
               setIsDirty(true);
+              setSaved(false);
+              triggerAutoSave();
             }}
             placeholder="Note title..."
             className="bg-transparent border-none outline-none text-lg font-semibold placeholder:text-muted-foreground/40 flex-1 min-w-[200px]"
@@ -539,6 +550,8 @@ export default function MarkdownEditor({
           <div ref={editorRef} className="h-full min-h-[60vh]" />
         </div>
       )}
+
+      <SyncStatusToast sync={lastSync} visible={showSyncToast} />
     </div>
   );
 }

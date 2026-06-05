@@ -1,11 +1,16 @@
 export {
   createHindsightClient,
+  checkHindsight,
   getHindsightConfig,
   type HindsightClient,
   type HindsightConfig,
   type MemoryEntry,
+  type RetainItem,
 } from "./hindsight";
-export { indexNoteForLearning } from "./learning-index";
+export {
+  indexNoteForLearning,
+  recallLearningMemories,
+} from "./learning-index";
 export {
   getDeepseekApiKey,
   isDeepseekConfigured,

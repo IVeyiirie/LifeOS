@@ -95,8 +95,9 @@ export async function startTutorSession(
   let memoryContext = "";
   if (hindsight) {
     try {
-      const { memories } = await hindsight.queryMemories(note.title, {
+      const { memories } = await hindsight.recall(note.title, {
         limit: 5,
+        types: ["world", "experience", "observation"],
       });
       if (memories.length > 0) {
         memoryContext =

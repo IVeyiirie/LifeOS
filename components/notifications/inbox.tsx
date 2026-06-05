@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bell, Check, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Bell, Check, Loader2, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Notification {
@@ -10,6 +11,8 @@ interface Notification {
   body: string;
   createdAt: string;
   read: boolean;
+  href?: string;
+  source?: string;
 }
 
 export default function NotificationInbox() {
@@ -82,12 +85,24 @@ export default function NotificationInbox() {
               }`}
             >
               <div className="flex items-start justify-between gap-3">
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="font-medium text-sm">{n.title}</p>
                   <p className="text-sm text-muted-foreground mt-1">{n.body}</p>
-                  <p className="text-xs text-muted-foreground/60 mt-2">
-                    {new Date(n.createdAt).toLocaleString()}
-                  </p>
+                  <div className="flex items-center gap-3 mt-2 flex-wrap">
+                    <p className="text-xs text-muted-foreground/60">
+                      {new Date(n.createdAt).toLocaleString()}
+                    </p>
+                    {n.href && (
+                      <Link
+                        href={n.href}
+                        className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                        onClick={() => !n.read && markRead(n.id)}
+                      >
+                        Open
+                        <ExternalLink className="w-3 h-3" />
+                      </Link>
+                    )}
+                  </div>
                 </div>
                 {!n.read && (
                   <Button variant="ghost" size="sm" onClick={() => markRead(n.id)}>

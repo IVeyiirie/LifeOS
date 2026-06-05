@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -13,22 +10,7 @@ import {
 import GlassPanel from "@/components/layout/glass-panel";
 import type { InsightsData } from "@/lib/insights";
 
-export default function InsightsDashboard() {
-  const [data, setData] = useState<InsightsData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch("/api/insights")
-      .then((r) => r.json())
-      .then(setData)
-      .finally(() => setLoading(false));
-  }, []);
-
-  if (loading) {
-    return <div className="animate-pulse h-64 glass-panel" />;
-  }
-
-  if (!data) return null;
+export default function InsightsDashboard({ data }: { data: InsightsData }) {
 
   const maxActivity = Math.max(
     ...data.weeklyActivity.map((d) => d.habits + d.notes),
@@ -74,55 +56,62 @@ export default function InsightsDashboard() {
             <TrendingUp className="w-4 h-4 text-primary" />
             7-day activity
           </h2>
-          <div className="flex items-end gap-2 h-32">
+          <div className="flex items-end gap-2 h-36">
             {data.weeklyActivity.map((d) => {
               const total = d.habits + d.notes;
-              const height = (total / maxActivity) * 100;
+              const pct = (total / maxActivity) * 100;
               return (
-                <div key={d.date} className="flex-1 flex flex-col items-center gap-1">
-                  <div className="w-full flex flex-col justify-end h-24 gap-0.5">
-                    <div
-                      className="w-full rounded-t bg-primary/60"
-                      style={{ height: `${(d.notes / maxActivity) * 100}%`, minHeight: d.notes ? 4 : 0 }}
-                      title={`${d.notes} notes`}
-                    />
-                    <div
-                      className="w-full rounded-t bg-success/60"
-                      style={{ height: `${(d.habits / maxActivity) * 100}%`, minHeight: d.habits ? 4 : 0 }}
-                      title={`${d.habits} habits`}
-                    />
+                <div key={d.date} className="flex-1 flex flex-col items-center gap-1 h-full justify-end min-w-0">
+                  <div
+                    className="w-full rounded-lg overflow-hidden flex flex-col-reverse bg-muted/20"
+                    style={{ height: `${Math.max(pct, total > 0 ? 8 : 2)}%` }}
+                    title={`${d.notes} notes, ${d.habits} habits`}
+                  >
+                    {d.habits > 0 && (
+                      <div className="w-full bg-emerald-500/70" style={{ flex: d.habits }} />
+                    )}
+                    {d.notes > 0 && (
+                      <div className="w-full bg-primary/70" style={{ flex: d.notes }} />
+                    )}
                   </div>
-                  <span className="text-[10px] text-muted-foreground">
-                    {new Date(d.date).toLocaleDateString(undefined, { weekday: "short" })}
+                  <span className="text-[10px] text-muted-foreground truncate w-full text-center">
+                    {new Date(d.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short" })}
                   </span>
                 </div>
               );
             })}
           </div>
-          <div className="flex gap-4 mt-3 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded bg-primary/60" /> Notes</span>
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded bg-success/60" /> Habits</span>
+          <div className="flex gap-4 mt-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-primary/70" /> Notes
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/70" /> Habits
+            </span>
           </div>
         </GlassPanel>
 
         <GlassPanel>
           <h2 className="font-semibold text-sm mb-4">Mood trend (14d)</h2>
           {data.mood.trend.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Log moods with habits to see trends.</p>
+            <p className="text-sm text-muted-foreground py-8 text-center">
+              Log moods with habits to see trends.
+            </p>
           ) : (
             <>
               <p className="text-2xl font-bold mb-4">
                 {data.mood.average}
                 <span className="text-sm font-normal text-muted-foreground"> / 10 avg</span>
               </p>
-              <div className="flex items-end gap-1 h-20">
+              <div className="flex items-end gap-1.5 h-24">
                 {data.mood.trend.map((p) => (
-                  <div
-                    key={p.date}
-                    className="flex-1 bg-primary/40 rounded-t"
-                    style={{ height: `${(p.mood / 10) * 100}%` }}
-                    title={`${p.date}: ${p.mood}`}
-                  />
+                  <div key={p.date} className="flex-1 flex flex-col items-center gap-1 min-w-0">
+                    <div
+                      className="w-full bg-primary/50 rounded-t-md min-h-[4px]"
+                      style={{ height: `${Math.max(8, (p.mood / 10) * 100)}%` }}
+                      title={`${p.date}: ${p.mood}/10`}
+                    />
+                  </div>
                 ))}
               </div>
             </>
@@ -131,12 +120,14 @@ export default function InsightsDashboard() {
       </div>
 
       {data.flashcards.due > 0 && (
-        <GlassPanel className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <BrainCircuit className="w-5 h-5 text-warning" />
-            <span className="text-sm font-medium">{data.flashcards.due} flashcards due for review</span>
+        <GlassPanel className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <BrainCircuit className="w-5 h-5 text-warning shrink-0" />
+            <span className="text-sm font-medium truncate">
+              {data.flashcards.due} flashcards due for review
+            </span>
           </div>
-          <Link href="/dashboard/flashcards/review" className="text-sm text-primary hover:underline">
+          <Link href="/dashboard/flashcards/review" className="text-sm text-primary hover:underline shrink-0">
             Start review
           </Link>
         </GlassPanel>
@@ -159,11 +150,13 @@ function StatCard({
   href: string;
 }) {
   return (
-    <Link href={href} className="glass-panel glass-panel-hover block">
-      <Icon className="w-5 h-5 text-primary mb-2" />
-      <p className="text-2xl font-bold">{value}</p>
-      <p className="text-xs text-muted-foreground mt-0.5">{label}</p>
-      {sub && <p className="text-[10px] text-muted-foreground/70 mt-1">{sub}</p>}
+    <Link href={href}>
+      <GlassPanel hover className="h-full block">
+        <Icon className="w-5 h-5 text-primary mb-2" />
+        <p className="text-2xl font-bold leading-tight">{value}</p>
+        <p className="text-xs text-muted-foreground mt-1">{label}</p>
+        {sub && <p className="text-[10px] text-muted-foreground/70 mt-1.5 line-clamp-2">{sub}</p>}
+      </GlassPanel>
     </Link>
   );
 }

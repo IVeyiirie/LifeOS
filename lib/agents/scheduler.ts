@@ -8,7 +8,8 @@
  */
 
 import { getEnabledAgents, updateAgent } from "./store";
-import { agentQueue } from "@/lib/queue";
+import { getAgentQueue } from "@/lib/queue";
+import { executeAgent } from "./runtime";
 import type { AgentDefinition } from "./types";
 
 // ── State ──────────────────────────────────────────────────────────
@@ -80,14 +81,19 @@ async function checkScheduledAgents(): Promise<void> {
         `[AgentScheduler] Dispatching agent: "${agent.name}" (${agent.id})`,
       );
 
-      await agentQueue.add(
-        `agent-${agent.id}-${Date.now()}`,
-        { agentId: agent.id },
-        {
-          removeOnComplete: 100,
-          removeOnFail: 1000,
-        },
-      );
+      const queue = await getAgentQueue();
+      if (queue) {
+        await queue.add(
+          `agent-${agent.id}-${Date.now()}`,
+          { agentId: agent.id },
+          {
+            removeOnComplete: 100,
+            removeOnFail: 1000,
+          },
+        );
+      } else {
+        await executeAgent(agent.id);
+      }
 
       updateAgent(agent.id, {
         lastRunAt: now.toISOString(),

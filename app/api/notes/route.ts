@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { resolveLearningMode } from "@/lib/api/learning-mode";
+import { resolveAutoSync } from "@/lib/api/auto-sync";
 import { getFilledTemplate } from "@/lib/notes/templates";
 import {
   createNoteSchema,
@@ -48,11 +49,13 @@ export async function POST(request: Request) {
   const markdown = formatNoteMarkdown(parsed.data.title, content);
   const note = await writeNoteFile(slug, markdown);
   const learningMode = await resolveLearningMode(request);
+  const autoSync = resolveAutoSync();
   const sync = await syncNoteStores({
     slug: note.slug,
     title: note.title,
     content: note.content,
     learningMode,
+    autoSync,
   });
 
   return NextResponse.json({ note, sync }, { status: 201 });

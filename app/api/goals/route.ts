@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listGoals, createGoal, createGoalSchema } from "@/lib/goals";
 import { syncGoalToGraph } from "@/lib/goals/graph-sync";
+import { resolveAutoSync } from "@/lib/api/auto-sync";
 
 export async function GET() {
   try {
@@ -41,7 +42,9 @@ export async function POST(request: NextRequest) {
       color: rest.color ?? "#3B82F6",
     });
 
-    await syncGoalToGraph(goal);
+    if (resolveAutoSync()) {
+      await syncGoalToGraph(goal);
+    }
     return NextResponse.json({ goal }, { status: 201 });
   } catch (error) {
     console.error("Goal create error:", error);

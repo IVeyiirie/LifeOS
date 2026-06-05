@@ -4,16 +4,18 @@ import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { useState, useCallback, useRef, useEffect } from "react";
 
-export type SearchMode = "fulltext" | "semantic" | "hybrid";
+export type SearchMode = "fulltext" | "semantic" | "hybrid" | "memory";
 
 interface SearchBarProps {
   initialQuery?: string;
   initialMode?: SearchMode;
+  showMemoryMode?: boolean;
 }
 
 export default function SearchBar({
   initialQuery = "",
   initialMode = "fulltext",
+  showMemoryMode = false,
 }: SearchBarProps) {
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
@@ -60,6 +62,13 @@ export default function SearchBar({
     };
   }, []);
 
+  const modes = [
+    { id: "fulltext" as const, label: "Fulltext" },
+    { id: "semantic" as const, label: "Semantic" },
+    { id: "hybrid" as const, label: "Hybrid" },
+    ...(showMemoryMode ? [{ id: "memory" as const, label: "Memory" }] : []),
+  ];
+
   return (
     <div className="space-y-3">
       <div className="relative group">
@@ -69,7 +78,11 @@ export default function SearchBar({
           type="text"
           value={query}
           onChange={(e) => handleChange(e.target.value)}
-          placeholder="Search notes..."
+          placeholder={
+            mode === "memory"
+              ? "Search Hindsight memories..."
+              : "Search notes..."
+          }
           className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border/50 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
           autoFocus
         />
@@ -83,14 +96,8 @@ export default function SearchBar({
         )}
       </div>
 
-      <div className="flex gap-2">
-        {(
-          [
-            { id: "fulltext", label: "Fulltext" },
-            { id: "semantic", label: "Semantic" },
-            { id: "hybrid", label: "Hybrid" },
-          ] as const
-        ).map((m) => (
+      <div className="flex flex-wrap gap-2">
+        {modes.map((m) => (
           <button
             key={m.id}
             onClick={() => handleModeChange(m.id)}

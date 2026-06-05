@@ -33,9 +33,24 @@ Personal knowledge and habit system — Next.js 16 App Router, Tailwind v4, Shad
 
 2. **Start infrastructure**
 
+   Docker Compose v2 is required (`docker compose`, not `docker up`):
+
    ```bash
-   docker compose up -d
+   # Ubuntu/Debian — install once if missing:
+   sudo apt-get install docker-compose-v2
+
+   # Start backing services (from repo root):
+   npm run infra
    ```
+
+   Or manually:
+
+   ```bash
+   docker compose up -d postgres neo4j qdrant redis hindsight
+   ```
+
+   **Common mistake:** `docker up -d` is invalid and prints `unknown shorthand flag: 'd' in -d`.
+   You need `docker compose up -d` (two words: `docker` then `compose`).
 
 3. **Apply Postgres schema**
 

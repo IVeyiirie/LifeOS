@@ -87,3 +87,19 @@ export function AIIllustration({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+export function ReviewIllustration({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden>
+      <path
+        d="M32 10 L34.5 22 H46 L36.5 29 L39.5 41 L32 34 L24.5 41 L27.5 29 L17 22 H29.5 Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        className="text-warning/70"
+      />
+      <rect x="14" y="44" width="36" height="10" rx="3" stroke="currentColor" strokeWidth="1.5" className="text-primary/50" />
+      <path d="M20 49 H28 M36 49 H44" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="text-foreground/40" />
+    </svg>
+  );
+}

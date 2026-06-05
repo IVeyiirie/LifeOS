@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readTask, writeTask, deleteTask, updateTaskSchema } from "@/lib/tasks";
+import { syncTaskToGraph, unlinkTaskFromGraph } from "@/lib/goals/graph-sync";
+import { resolveAutoSync } from "@/lib/api/auto-sync";
 
 export async function GET(
   _request: NextRequest,
@@ -33,6 +35,9 @@ export async function PUT(
   }
 
   const task = await writeTask({ ...existing, ...parsed.data, id });
+  if (resolveAutoSync()) {
+    await syncTaskToGraph(task);
+  }
   return NextResponse.json({ task });
 }
 
@@ -44,6 +49,9 @@ export async function DELETE(
   const ok = await deleteTask(id);
   if (!ok) {
     return NextResponse.json({ error: "Task not found" }, { status: 404 });
+  }
+  if (resolveAutoSync()) {
+    await unlinkTaskFromGraph(id);
   }
   return NextResponse.json({ deleted: true });
 }

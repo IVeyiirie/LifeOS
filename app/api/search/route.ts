@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { searchNotes, searchSemantic, searchQuerySchema } from "@/lib/search";
+import { searchNotes, searchSemantic, searchMemory, searchQuerySchema } from "@/lib/search";
 import type { SearchResult } from "@/lib/search";
+import { readSettings } from "@/lib/settings/store";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -18,6 +19,17 @@ export async function GET(request: NextRequest) {
   const { q, mode, limit, offset } = parsed.data;
 
   try {
+    if (mode === "memory") {
+      if (!readSettings().learningMode) {
+        return NextResponse.json(
+          { error: "Memory search requires Learning Mode (Settings)" },
+          { status: 400 },
+        );
+      }
+      const { results, total } = await searchMemory(q, limit, offset);
+      return NextResponse.json({ results, total, query: q, mode });
+    }
+
     if (mode === "semantic") {
       const { results, total } = await searchSemantic(q, limit, offset);
       return NextResponse.json({ results, total, query: q, mode });

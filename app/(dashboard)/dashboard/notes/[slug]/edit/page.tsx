@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Edit3, Brain } from "lucide-react";
 import { readNoteFile } from "@/lib/notes/fs";
-import MarkdownEditor from "@/components/editor/markdown-editor";
+import MarkdownEditor from "@/components/editor/markdown-editor-lazy";
 import GenerateFlashcardsPanel from "@/components/flashcards/generate-flashcards-panel";
 
 export default async function EditNotePage({

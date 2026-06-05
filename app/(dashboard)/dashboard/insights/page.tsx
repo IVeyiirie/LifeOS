@@ -1,7 +1,10 @@
 import { BarChart3 } from "lucide-react";
+import { getInsights } from "@/lib/insights";
 import InsightsDashboard from "@/components/insights/insights-dashboard";
 
-export default function InsightsPage() {
+export default async function InsightsPage() {
+  const data = await getInsights();
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
@@ -13,7 +16,7 @@ export default function InsightsPage() {
           Analytics across habits, notes, goals, and mood
         </p>
       </div>
-      <InsightsDashboard />
+      <InsightsDashboard data={data} />
     </div>
   );
 }

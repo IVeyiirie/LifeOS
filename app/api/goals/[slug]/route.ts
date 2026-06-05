@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readGoal, writeGoal, deleteGoal, updateGoalSchema } from "@/lib/goals";
 import { syncGoalToGraph } from "@/lib/goals/graph-sync";
+import { resolveAutoSync } from "@/lib/api/auto-sync";
 
 export async function GET(
   _request: NextRequest,
@@ -34,7 +35,9 @@ export async function PUT(
   }
 
   const goal = await writeGoal({ ...existing, ...parsed.data, slug });
-  await syncGoalToGraph(goal);
+  if (resolveAutoSync()) {
+    await syncGoalToGraph(goal);
+  }
   return NextResponse.json({ goal });
 }
 

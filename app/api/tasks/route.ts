@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listTasks, createTask, createTaskSchema } from "@/lib/tasks";
+import { syncTaskToGraph, unlinkTaskFromGraph } from "@/lib/goals/graph-sync";
+import { resolveAutoSync } from "@/lib/api/auto-sync";
 
 export async function GET() {
   try {
@@ -23,6 +25,9 @@ export async function POST(request: NextRequest) {
     }
 
     const task = await createTask(parsed.data);
+    if (resolveAutoSync()) {
+      await syncTaskToGraph(task);
+    }
     return NextResponse.json({ task }, { status: 201 });
   } catch (error) {
     console.error("Task create error:", error);

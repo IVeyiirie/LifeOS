@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Task } from "@/lib/tasks";
+import { SaveIndicator } from "@/components/ui/save-indicator";
+import { useDebouncedSave } from "@/hooks/use-debounced-save";
 
 interface TaskListProps {
   initialTasks: Task[];
@@ -10,7 +12,30 @@ interface TaskListProps {
 export default function TaskList({ initialTasks }: TaskListProps) {
   const [tasks, setTasks] = useState(initialTasks);
   const [newTitle, setNewTitle] = useState("");
-  const [adding, setAdding] = useState(false);
+
+  const createTask = useCallback(async (title: string) => {
+    const trimmed = title.trim();
+    if (!trimmed) return false;
+    const res = await fetch("/api/tasks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: trimmed }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    setTasks((prev) => [data.task, ...prev]);
+    setNewTitle("");
+    return true;
+  }, []);
+
+  const { status: addStatus, schedule: scheduleAdd, flush: flushAdd } = useDebouncedSave(
+    () => createTask(newTitle),
+    2000,
+  );
+
+  useEffect(() => {
+    if (newTitle.trim()) scheduleAdd();
+  }, [newTitle, scheduleAdd]);
 
   async function toggleTask(id: string, completed: boolean) {
     const res = await fetch(`/api/tasks/${id}`, {
@@ -24,29 +49,21 @@ export default function TaskList({ initialTasks }: TaskListProps) {
     }
   }
 
-  async function addTask(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newTitle.trim()) return;
-    setAdding(true);
-    try {
-      const res = await fetch("/api/tasks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: newTitle.trim() }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setTasks((prev) => [data.task, ...prev]);
-        setNewTitle("");
-      }
-    } finally {
-      setAdding(false);
-    }
-  }
-
   async function deleteTask(id: string) {
     await fetch(`/api/tasks/${id}`, { method: "DELETE" });
     setTasks((prev) => prev.filter((t) => t.id !== id));
+  }
+
+  async function updateTask(id: string, patch: Partial<Task>) {
+    const res = await fetch(`/api/tasks/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    setTasks((prev) => prev.map((t) => (t.id === id ? data.task : t)));
+    return true;
   }
 
   const pending = tasks.filter((t) => !t.completed);
@@ -54,21 +71,23 @@ export default function TaskList({ initialTasks }: TaskListProps) {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={addTask} className="flex gap-2">
-        <input
-          value={newTitle}
-          onChange={(e) => setNewTitle(e.target.value)}
-          placeholder="Add a task..."
-          className="flex-1 px-3 py-2 rounded-lg border border-border/50 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-        />
-        <button
-          type="submit"
-          disabled={adding || !newTitle.trim()}
-          className="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-        >
-          Add
-        </button>
-      </form>
+      <div className="space-y-2">
+        <div className="flex gap-2">
+          <input
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void flushAdd();
+              }
+            }}
+            placeholder="Add a task — saves automatically after you pause"
+            className="flex-1 px-3 py-2 rounded-lg border border-border/50 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          />
+        </div>
+        <SaveIndicator status={newTitle.trim() ? addStatus : "idle"} />
+      </div>
 
       {pending.length > 0 && (
         <div className="space-y-2">
@@ -76,7 +95,13 @@ export default function TaskList({ initialTasks }: TaskListProps) {
             To do ({pending.length})
           </h2>
           {pending.map((task) => (
-            <TaskRow key={task.id} task={task} onToggle={toggleTask} onDelete={deleteTask} />
+            <TaskRow
+              key={task.id}
+              task={task}
+              onToggle={toggleTask}
+              onDelete={deleteTask}
+              onUpdate={updateTask}
+            />
           ))}
         </div>
       )}
@@ -87,14 +112,20 @@ export default function TaskList({ initialTasks }: TaskListProps) {
             Done ({done.length})
           </h2>
           {done.map((task) => (
-            <TaskRow key={task.id} task={task} onToggle={toggleTask} onDelete={deleteTask} />
+            <TaskRow
+              key={task.id}
+              task={task}
+              onToggle={toggleTask}
+              onDelete={deleteTask}
+              onUpdate={updateTask}
+            />
           ))}
         </div>
       )}
 
-      {tasks.length === 0 && (
+      {tasks.length === 0 && !newTitle.trim() && (
         <p className="text-sm text-muted-foreground text-center py-8">
-          No tasks yet — add one above
+          No tasks yet — start typing above
         </p>
       )}
     </div>
@@ -105,11 +136,27 @@ function TaskRow({
   task,
   onToggle,
   onDelete,
+  onUpdate,
 }: {
   task: Task;
   onToggle: (id: string, completed: boolean) => void;
   onDelete: (id: string) => void;
+  onUpdate: (id: string, patch: Partial<Task>) => Promise<boolean>;
 }) {
+  const [title, setTitle] = useState(task.title);
+  const taskRef = useRef(task);
+  taskRef.current = task;
+
+  useEffect(() => {
+    setTitle(task.title);
+  }, [task.title]);
+
+  const { status, schedule } = useDebouncedSave(async () => {
+    const trimmed = title.trim();
+    if (!trimmed || trimmed === taskRef.current.title) return true;
+    return onUpdate(taskRef.current.id, { title: trimmed });
+  });
+
   const priorityColor = {
     low: "text-muted-foreground",
     medium: "text-primary",
@@ -122,20 +169,30 @@ function TaskRow({
         type="checkbox"
         checked={task.completed}
         onChange={() => onToggle(task.id, task.completed)}
-        className="rounded"
+        className="rounded shrink-0"
       />
-      <div className="flex-1 min-w-0">
-        <p className={`text-sm ${task.completed ? "line-through text-muted-foreground" : ""}`}>
-          {task.title}
-        </p>
+      <div className="flex-1 min-w-0 space-y-1">
+        <input
+          value={title}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            schedule();
+          }}
+          className={`w-full text-sm bg-transparent border-none outline-none focus:ring-0 ${
+            task.completed ? "line-through text-muted-foreground" : ""
+          }`}
+          aria-label="Task title"
+        />
         {task.dueDate && (
-          <p className="text-xs text-muted-foreground mt-0.5">Due {task.dueDate}</p>
+          <p className="text-xs text-muted-foreground">Due {task.dueDate}</p>
         )}
       </div>
-      <span className={`text-xs capitalize ${priorityColor}`}>{task.priority}</span>
+      <SaveIndicator status={status} className="shrink-0 hidden sm:inline-flex" />
+      <span className={`text-xs capitalize shrink-0 ${priorityColor}`}>{task.priority}</span>
       <button
+        type="button"
         onClick={() => onDelete(task.id)}
-        className="text-xs text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+        className="text-xs text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
       >
         Delete
       </button>

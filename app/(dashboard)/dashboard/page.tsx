@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles, Activity, Target, BookOpen } from "lucide-react";
+import { ArrowRight, Sparkles, CalendarDays, BookOpen, Inbox, Activity } from "lucide-react";
 import { HeroIllustration } from "@/components/illustrations/line-art";
 import GlassPanel from "@/components/layout/glass-panel";
 import HealthStatusCards from "@/components/dashboard/health-status-cards";
@@ -8,11 +8,12 @@ import LearningModeSwitch from "@/components/dashboard/learning-mode-switch";
 import AIDigestCard from "@/components/dashboard/ai-digest-card";
 import MoodCorrelationsCard from "@/components/habits/mood-correlations-card";
 import GoalsOverviewCard from "@/components/dashboard/goals-overview-card";
+import DayEngineCard from "@/components/dashboard/day-engine-card";
 
 const QUICK_ACTIONS = [
+  { href: "/dashboard/inbox", icon: Inbox, label: "Inbox", desc: "Triage captures", color: "text-orange-400" },
+  { href: "/dashboard/calendar", icon: CalendarDays, label: "Calendar", desc: "See your month", color: "text-violet-400" },
   { href: "/dashboard/notes/new", icon: BookOpen, label: "New Note", desc: "Capture a thought", color: "text-primary" },
-  { href: "/dashboard/habits", icon: Activity, label: "Log Habits", desc: "Track today", color: "text-success" },
-  { href: "/dashboard/goals", icon: Target, label: "Goals", desc: "Check progress", color: "text-warning" },
   { href: "/dashboard/review", icon: Sparkles, label: "Daily Review", desc: "Cards & focus", color: "text-info" },
 ];
 
@@ -52,6 +53,10 @@ export default function DashboardPage() {
             <ArrowRight className="w-4 h-4 text-muted-foreground ml-auto shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
           </Link>
         ))}
+      </div>
+
+      <div className="animate-fade-in-up stagger-2">
+        <DayEngineCard />
       </div>
 
       <div className="animate-fade-in-up stagger-3">

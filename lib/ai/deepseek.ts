@@ -1,5 +1,9 @@
 const DEEPSEEK_BASE = "https://api.deepseek.com/v1";
 
+export function getDeepseekChatModel(): string {
+  return process.env.DEEPSEEK_CHAT_MODEL ?? "deepseek-v4-flash";
+}
+
 export function getDeepseekApiKey(): string | undefined {
   return process.env.DEEPSEEK_API_KEY;
 }
@@ -36,7 +40,7 @@ export async function chatStream(
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "deepseek-chat",
+        model: getDeepseekChatModel(),
         messages: [{ role: "system", content: systemPrompt }, ...messages],
         stream: true,
       }),
@@ -103,7 +107,7 @@ export async function chatComplete(
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "deepseek-chat",
+        model: getDeepseekChatModel(),
         messages,
         stream: false,
       }),
@@ -112,9 +116,50 @@ export async function chatComplete(
     if (!res.ok) return null;
 
     const data = await res.json();
+    const { recordTokenUsage } = await import("@/lib/ai/usage");
+    recordTokenUsage(data.usage);
     return data.choices?.[0]?.message?.content ?? null;
   } catch (error) {
     console.error("Deepseek complete error:", error);
+    return null;
+  }
+}
+
+/**
+ * JSON-mode completion for structured harness responses.
+ */
+export async function chatCompleteJson<T>(
+  messages: ChatMessage[],
+): Promise<T | null> {
+  const apiKey = getDeepseekApiKey();
+  if (!apiKey) return null;
+
+  try {
+    const res = await fetch(`${DEEPSEEK_BASE}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: getDeepseekChatModel(),
+        messages,
+        stream: false,
+        response_format: { type: "json_object" },
+      }),
+    });
+
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const { recordTokenUsage } = await import("@/lib/ai/usage");
+    recordTokenUsage(data.usage);
+    const content = data.choices?.[0]?.message?.content;
+    if (!content || typeof content !== "string") return null;
+
+    return JSON.parse(content) as T;
+  } catch (error) {
+    console.error("Deepseek JSON complete error:", error);
     return null;
   }
 }

@@ -4,7 +4,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp, FileText } from "lucide-react";
 import { getFilledTemplate } from "@/lib/notes/templates";
-import MarkdownEditor from "@/components/editor/markdown-editor";
+import MarkdownEditor from "@/components/editor/markdown-editor-lazy";
 import TemplatePicker from "@/components/notes/template-picker";
 
 interface TemplateSummary {

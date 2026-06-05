@@ -1,4 +1,5 @@
 import { Pool, type QueryResultRow } from "pg";
+import { isConnectionError } from "@/lib/db/connection-utils";
 
 export {
   upsertHabit,
@@ -23,35 +24,81 @@ export type PostgresClient = {
 };
 
 let pool: Pool | null = null;
-let poolDisabled = false;
+
+async function closePool(): Promise<void> {
+  if (!pool) return;
+  const current = pool;
+  pool = null;
+  await current.end().catch(() => undefined);
+}
+
+function createPool(): Pool {
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error("DATABASE_URL not set");
+  }
+
+  const next = new Pool({
+    connectionString: url,
+    max: 5,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 5_000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10_000,
+  });
+
+  // Idle clients can error when Postgres closes them — drop the pool and reconnect on next use.
+  next.on("error", (err) => {
+    console.warn("[Postgres] Idle client error — pool will reconnect:", err.message);
+    void closePool();
+  });
+
+  return next;
+}
 
 function getPool(): Pool | null {
-  if (poolDisabled) return null;
-  const url = process.env.DATABASE_URL;
-  if (!url) return null;
+  if (!process.env.DATABASE_URL) return null;
   if (!pool) {
-    pool = new Pool({ connectionString: url, max: 5 });
-    pool.on("error", () => {
-      poolDisabled = true;
-    });
+    pool = createPool();
   }
   return pool;
 }
 
-export function getPostgresClient(): PostgresClient | null {
+async function resetPool(): Promise<void> {
+  await closePool();
+  getPool();
+}
+
+async function runQuery<T extends QueryResultRow>(
+  sql: string,
+  params?: unknown[],
+): Promise<{ rows: T[] }> {
   const activePool = getPool();
-  if (!activePool) return null;
+  if (!activePool) {
+    throw new Error("PostgreSQL not configured");
+  }
+
+  try {
+    const result = await activePool.query<T>(sql, params);
+    return { rows: result.rows };
+  } catch (error) {
+    if (!isConnectionError(error)) throw error;
+    console.warn("[Postgres] Connection lost — retrying with a fresh pool");
+    await resetPool();
+    const retryPool = getPool();
+    if (!retryPool) throw error;
+    const result = await retryPool.query<T>(sql, params);
+    return { rows: result.rows };
+  }
+}
+
+export function getPostgresClient(): PostgresClient | null {
+  if (!getPool()) return null;
 
   return {
-    async query<T extends QueryResultRow = QueryResultRow>(
-      sql: string,
-      params?: unknown[],
-    ) {
-      const result = await activePool.query<T>(sql, params);
-      return { rows: result.rows };
-    },
-    async ping() {
-      await activePool.query("SELECT 1");
+    query: runQuery,
+    ping: async () => {
+      await runQuery("SELECT 1");
     },
   };
 }
@@ -60,17 +107,16 @@ export async function checkPostgres(): Promise<{
   ok: boolean;
   message?: string;
 }> {
-  const client = getPostgresClient();
-  if (!client) {
+  if (!process.env.DATABASE_URL) {
     return { ok: false, message: "DATABASE_URL not set" };
   }
+
   try {
-    await client.ping();
+    await runQuery("SELECT 1");
     return { ok: true };
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "PostgreSQL unreachable";
-    poolDisabled = true;
     return { ok: false, message };
   }
 }

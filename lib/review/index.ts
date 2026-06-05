@@ -1,6 +1,7 @@
 import { getDueCards } from "@/lib/flashcards";
 import { listHabits, getLog } from "@/lib/habits";
 import { listNoteFiles, readNoteFile } from "@/lib/notes/fs";
+import { todayLocalDateKey } from "@/lib/dates/local";
 
 export interface DailyReview {
   dueCards: { id: string; front: string; deck: string }[];
@@ -14,7 +15,7 @@ export interface DailyReview {
  * Aggregate everything needed for the daily review page.
  */
 export async function getDailyReview(): Promise<DailyReview> {
-  const today = new Date().toISOString().split("T")[0]!;
+  const today = todayLocalDateKey();
 
   // Due flashcards
   const cards = await getDueCards();

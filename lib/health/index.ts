@@ -2,6 +2,7 @@ import { checkPostgres } from "@/lib/db/postgres";
 import { checkNeo4j } from "@/lib/db/neo4j";
 import { checkQdrant } from "@/lib/db/qdrant";
 import { checkNotesFilesystem } from "@/lib/notes/fs";
+import { checkHindsight } from "@/lib/ai/hindsight";
 import type { ServiceCheck } from "@/lib/db/shared";
 import {
   downCheck,
@@ -18,15 +19,17 @@ export type HealthReport = {
     postgres: ServiceCheck;
     neo4j: ServiceCheck;
     qdrant: ServiceCheck;
+    hindsight: ServiceCheck;
   };
 };
 
 export async function getHealthReport(): Promise<HealthReport> {
-  const [fs, postgres, neo4j, qdrant] = await Promise.all([
+  const [fs, postgres, neo4j, qdrant, hindsight] = await Promise.all([
     checkNotesFilesystem(),
     checkPostgres(),
     checkNeo4j(),
     checkQdrant(),
+    checkHindsight(),
   ]);
 
   const checks: HealthReport["checks"] = {
@@ -38,6 +41,9 @@ export async function getHealthReport(): Promise<HealthReport> {
       : downCheck(postgres.message ?? "PostgreSQL down"),
     neo4j: neo4j.ok ? upCheck() : downCheck(neo4j.message ?? "Neo4j down"),
     qdrant: qdrant.ok ? upCheck() : downCheck(qdrant.message ?? "Qdrant down"),
+    hindsight: hindsight.ok
+      ? upCheck()
+      : downCheck(hindsight.message ?? "Hindsight down"),
   };
 
   if (fs.path) {
@@ -45,7 +51,7 @@ export async function getHealthReport(): Promise<HealthReport> {
   }
 
   const filesystemUp = checks.filesystem.status === "up";
-  const optionalDown = ["postgres", "neo4j", "qdrant"].some(
+  const optionalDown = ["postgres", "neo4j", "qdrant", "hindsight"].some(
     (key) => checks[key as keyof typeof checks].status === "down",
   );
 

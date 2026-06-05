@@ -16,6 +16,7 @@ export type NoteSyncInput = {
   title: string;
   content: string;
   learningMode: boolean;
+  autoSync: boolean;
 };
 
 async function syncPostgresMetadata(
@@ -128,13 +129,17 @@ async function syncQdrantEmbedding(
 export async function syncNoteStores(
   input: NoteSyncInput,
 ): Promise<SyncStepResult[]> {
+  if (!input.autoSync) {
+    return [{ store: "postgres", ok: true, message: "Auto-sync disabled (local only)" }];
+  }
+
   const results: SyncStepResult[] = [
     await syncPostgresMetadata(input),
     await syncNeo4jGraph(input),
+    await syncQdrantEmbedding(input),
   ];
 
   if (input.learningMode) {
-    results.push(await syncQdrantEmbedding(input));
     results.push(await indexNoteForLearning(input));
   }
 

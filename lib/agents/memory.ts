@@ -42,9 +42,6 @@ export interface AgentMemoryEntry {
 
 // ── Constants ──────────────────────────────────────────────────────
 
-const HINDSIGHT_BASE =
-  process.env.HINDSIGHT_API_URL ?? "http://localhost:8888";
-
 // ── Agent Memory Store ─────────────────────────────────────────────
 
 /**
@@ -65,13 +62,23 @@ export async function writeMemory(
   const hindsight = createHindsightClient();
   if (hindsight) {
     try {
-      // Format the text with structured prefixes that queryMemories can match
       const text = formatMemoryText(full);
-      await hindsight.rememberNote({
-        slug: `agent:${entry.agentId}:${id}`,
-        title: `[${entry.type}] ${entry.agentId}`,
-        content: text,
-      });
+      await hindsight.retain(
+        [
+          {
+            content: text,
+            context: `Life OS agent memory (${entry.type})`,
+            document_id: `agent:${entry.agentId}:${id}`,
+            tags: ["life-os", "agent", entry.agentId, entry.type],
+            metadata: {
+              agentId: entry.agentId,
+              type: entry.type,
+              memoryId: id,
+            },
+          },
+        ],
+        { async: true },
+      );
     } catch {
       // Hindsight write failed — filesystem journal will catch it
     }
@@ -108,7 +115,10 @@ export async function queryMemory(
       if (query) searchTerms.push(query);
 
       const searchQuery = searchTerms.join(" ");
-      const result = await hindsight.queryMemories(searchQuery, { limit });
+      const result = await hindsight.recall(searchQuery, {
+        limit,
+        types: ["world", "experience", "observation"],
+      });
 
       if (result.memories.length > 0) {
         return parseHindsightResults(result.memories, opts?.agentId);
