@@ -1,0 +1,3 @@
+{"agentId":"life-os","type":"summary","content":"User requested to add a daily habit 'Evening review' at 9 PM.","tags":["turn-summary"],"id":"d50477c2-02e1-4983-8268-c75cba424608","timestamp":"2026-06-05T18:41:07.155Z"}
+{"agentId":"life-os","type":"summary","content":"Greeted user; evening context with inbox and review pending.","tags":["turn-summary"],"id":"019cdeb1-63bb-4af4-9ab6-0aab9c57ea04","timestamp":"2026-06-05T20:10:37.519Z"}
+{"agentId":"life-os","type":"summary","content":"User sent 'adadad' — likely a test input; responded with a friendly offer of help.","tags":["turn-summary"],"id":"f911eba8-0b04-4282-90cf-f8faf54fece2","timestamp":"2026-06-05T20:31:44.329Z"}

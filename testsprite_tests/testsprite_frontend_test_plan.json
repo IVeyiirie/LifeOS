@@ -1,0 +1,1512 @@
+[
+  {
+    "id": "TC001",
+    "title": "Review the dashboard day engine and jump into the next action",
+    "description": "This verifies that a user can open the dashboard, review the daily summary, and use a quick action to move into the next workflow.",
+    "category": "Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Review the day engine summary"
+      },
+      {
+        "type": "action",
+        "description": "Review system health information"
+      },
+      {
+        "type": "action",
+        "description": "Review the AI digest"
+      },
+      {
+        "type": "action",
+        "description": "Use a quick action to jump into the next task"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the dashboard summary sections are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the next action view is opened"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "Review the dashboard day engine and system status",
+    "description": "This test verifies that a user can open the dashboard, review today’s flow and AI digest, and see system health before taking the next action.",
+    "category": "Dashboard Overview",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify today’s flow and routine status are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify AI digest summary and system health status are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Review today’s dashboard flow and system status",
+    "description": "This test verifies that a user can open the dashboard, review the day engine and system health, and use a quick action card to continue work.",
+    "category": "Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify today’s flow is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify system health information is displayed"
+      },
+      {
+        "type": "action",
+        "description": "Click a quick action card"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the next action area is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Approve a proposed assistant action",
+    "description": "This verifies that a user can review a suggested action from the assistant and approve it from the chat interface.",
+    "category": "Life OS AI Assistant",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/ai/chat"
+      },
+      {
+        "type": "action",
+        "description": "Type a message that prompts a proposed action"
+      },
+      {
+        "type": "action",
+        "description": "Send the message"
+      },
+      {
+        "type": "action",
+        "description": "Review the proposed action in the assistant response"
+      },
+      {
+        "type": "action",
+        "description": "Approve the proposed action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the action approval state is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the conversation continues after approval"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC005",
+    "title": "Review dashboard day flow and quick actions",
+    "description": "This verifies that the dashboard shows today’s overview and allows the user to move into the next action from quick access controls.",
+    "category": "Goals and Task Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify today’s dashboard overview is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify quick action entries are visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC006",
+    "title": "Use the command palette to jump to a dashboard area",
+    "description": "This test verifies that a user can open the command palette and navigate to a chosen destination from anywhere in the dashboard.",
+    "category": "Command Palette",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Press Ctrl+K"
+      },
+      {
+        "type": "action",
+        "description": "Search for a dashboard destination"
+      },
+      {
+        "type": "action",
+        "description": "Select the destination"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected page is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the command palette closes after navigation"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC007",
+    "title": "Send a message in the AI chat and review the assistant response",
+    "description": "This verifies that a user can ask the assistant a question and see a streamed response in the chat view.",
+    "category": "Life OS AI Assistant",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/ai/chat"
+      },
+      {
+        "type": "action",
+        "description": "Type a question into the chat input"
+      },
+      {
+        "type": "action",
+        "description": "Send the message"
+      },
+      {
+        "type": "action",
+        "description": "View the assistant response as it appears"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an assistant response is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the conversation continues after the sent message"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC008",
+    "title": "Reject a proposed assistant action",
+    "description": "This verifies that a user can refuse a suggested action from the assistant and keep control of the conversation.",
+    "category": "Life OS AI Assistant",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/ai/chat"
+      },
+      {
+        "type": "action",
+        "description": "Type a message that prompts a proposed action"
+      },
+      {
+        "type": "action",
+        "description": "Send the message"
+      },
+      {
+        "type": "action",
+        "description": "Review the proposed action in the assistant response"
+      },
+      {
+        "type": "action",
+        "description": "Reject the proposed action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the action rejection state is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the assistant conversation remains available"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC009",
+    "title": "Use a quick action from the dashboard",
+    "description": "This test verifies that a user can open a dashboard quick action and reach the related workspace to continue work.",
+    "category": "Dashboard Overview",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Click a quick action for notes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the notes area is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user can continue from the notes workspace"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC010",
+    "title": "Capture an inbox item from the command palette",
+    "description": "This verifies that the user can create a new inbox capture from anywhere and then see it appear in the inbox.",
+    "category": "Capture Inbox",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Open the command palette"
+      },
+      {
+        "type": "action",
+        "description": "Capture a new inbox item with a unique title"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/inbox"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the captured item appears in the inbox"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC011",
+    "title": "Complete a review session from the daily review page",
+    "description": "This verifies that a user can work through due review items and finish the daily review flow successfully.",
+    "category": "Daily Review",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/review"
+      },
+      {
+        "type": "action",
+        "description": "Review the first due flashcard"
+      },
+      {
+        "type": "action",
+        "description": "Mark the card as reviewed"
+      },
+      {
+        "type": "action",
+        "description": "Continue through the remaining review items"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the review session completion state is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user is returned to the daily overview"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC012",
+    "title": "Capture an idea into the inbox from the command palette",
+    "description": "This test verifies that a user can quickly capture text into the inbox using the command palette and return to the app with the item queued.",
+    "category": "Command Palette",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Press Ctrl+K"
+      },
+      {
+        "type": "action",
+        "description": "Choose the inbox capture action"
+      },
+      {
+        "type": "action",
+        "description": "Enter a new idea to capture"
+      },
+      {
+        "type": "action",
+        "description": "Submit the capture"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the captured item is queued in the inbox"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the inbox contains the new item"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC013",
+    "title": "Use the floating assistant from the dashboard",
+    "description": "This verifies that a user can open the assistant from the dashboard and start a conversation without leaving the page.",
+    "category": "Life OS AI Assistant",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Open the floating assistant"
+      },
+      {
+        "type": "action",
+        "description": "Type a question into the assistant input"
+      },
+      {
+        "type": "action",
+        "description": "Send the message"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an assistant response is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the dashboard remains accessible behind the assistant"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC014",
+    "title": "Complete remaining habits during the daily review",
+    "description": "This verifies that a user can finish habit review items and complete the review flow from the daily review page.",
+    "category": "Daily Review",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/review"
+      },
+      {
+        "type": "action",
+        "description": "Review the remaining habits"
+      },
+      {
+        "type": "action",
+        "description": "Mark the habits as completed"
+      },
+      {
+        "type": "action",
+        "description": "Finish the review flow"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify habit completion is reflected in the review session"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the daily overview is shown"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC015",
+    "title": "Create a note with wikilinks and find it again",
+    "description": "This test verifies that a user can create a markdown note with wikilinks, rely on auto-save, and later locate it through search or the graph.",
+    "category": "Notes",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/notes/new"
+      },
+      {
+        "type": "action",
+        "description": "Enter a new note title"
+      },
+      {
+        "type": "action",
+        "description": "Enter markdown content with a wikilink"
+      },
+      {
+        "type": "action",
+        "description": "Wait for auto-save to complete"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/search"
+      },
+      {
+        "type": "action",
+        "description": "Search for the new note"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new note appears in search results"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the saved note content is available"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC016",
+    "title": "Review habit progress and mark a habit complete",
+    "description": "This test verifies that a user can view habits, mark one complete for today, and see the updated completion state.",
+    "category": "Habits Tracking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/habits"
+      },
+      {
+        "type": "action",
+        "description": "Review the habit list and streaks"
+      },
+      {
+        "type": "action",
+        "description": "Mark one habit complete for today"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the habit shows as completed for today"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify habit streak information remains visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC017",
+    "title": "Create a new note from the notes page",
+    "description": "This test verifies that a user can create and save a new note from the notes workspace and return to the collection view.",
+    "category": "Notes Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/notes"
+      },
+      {
+        "type": "action",
+        "description": "Click the control to create a new note"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the note title with a unique title"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the note content with a short note"
+      },
+      {
+        "type": "action",
+        "description": "Save the note"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new note appears in the notes collection"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the saved note is available for later editing"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC018",
+    "title": "Capture an idea into the inbox and triage it to a destination",
+    "description": "This verifies that a user can capture a new inbox item and move it into a note, task, or goal destination from the inbox workflow.",
+    "category": "Inbox Capture",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/inbox"
+      },
+      {
+        "type": "action",
+        "description": "Create a new inbox item with a unique idea"
+      },
+      {
+        "type": "action",
+        "description": "Open the triage controls for the item"
+      },
+      {
+        "type": "action",
+        "description": "Move the item into a destination type"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the item appears in the chosen destination area"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the inbox item is no longer untriaged"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC019",
+    "title": "Complete a habit and log mood",
+    "description": "This test verifies that a user can mark a habit complete and record a mood entry in the daily habit flow.",
+    "category": "Habits",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/habits"
+      },
+      {
+        "type": "action",
+        "description": "Mark a habit as done"
+      },
+      {
+        "type": "action",
+        "description": "Select a mood rating"
+      },
+      {
+        "type": "action",
+        "description": "Save the mood entry"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the habit completion is recorded"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the mood entry is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC020",
+    "title": "Edit a task inline",
+    "description": "This verifies that a task can be updated directly from the task list and the new text or status is reflected afterward.",
+    "category": "Goals and Task Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/tasks"
+      },
+      {
+        "type": "action",
+        "description": "Edit an existing task inline"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated task is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC021",
+    "title": "Edit an existing note and keep changes after auto-save",
+    "description": "This test verifies that a user can open an existing note, change its content, and rely on auto-save to preserve the update.",
+    "category": "Notes Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/notes"
+      },
+      {
+        "type": "action",
+        "description": "Open an existing note for editing"
+      },
+      {
+        "type": "action",
+        "description": "Change the note content"
+      },
+      {
+        "type": "action",
+        "description": "Wait for auto-save to complete"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the edited note content is retained"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the note remains available in the notes list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC022",
+    "title": "Triage an inbox item into a note",
+    "description": "This verifies that an inbox item can be routed into notes and then appears in the notes area.",
+    "category": "Capture Inbox",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/inbox"
+      },
+      {
+        "type": "action",
+        "description": "Create a new inbox item with a unique title"
+      },
+      {
+        "type": "action",
+        "description": "Triage the item into a note"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/notes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the triaged note appears in the notes list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC023",
+    "title": "Create a note and find it through search",
+    "description": "This verifies that a user can create a note, rely on autosave, and retrieve it later through search.",
+    "category": "Notes",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/notes/new"
+      },
+      {
+        "type": "action",
+        "description": "Create a new note with a unique title and body"
+      },
+      {
+        "type": "action",
+        "description": "Wait for auto-save to complete"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/search"
+      },
+      {
+        "type": "action",
+        "description": "Search for the note title"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the created note appears in search results"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the note is available for reopening"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC024",
+    "title": "Configure the AI key and save settings",
+    "description": "This test verifies that a user can enter the Deepseek API key in settings and save the configuration successfully.",
+    "category": "Settings and AI Usage",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/settings"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the Deepseek API key field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Save the settings"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated configuration is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the saved AI key setting is reflected"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC025",
+    "title": "Triage an inbox item into a task",
+    "description": "This verifies that an inbox item can be routed into tasks and then appears in the task list.",
+    "category": "Capture Inbox",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/inbox"
+      },
+      {
+        "type": "action",
+        "description": "Create a new inbox item with a unique title"
+      },
+      {
+        "type": "action",
+        "description": "Triage the item into a task"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/tasks"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the triaged task appears in the task list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC026",
+    "title": "Switch the AI digest period on the dashboard",
+    "description": "This test verifies that a user can change the AI digest period and see the dashboard summary update accordingly.",
+    "category": "Dashboard Overview",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Toggle the AI digest period"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the digest summary updates for the selected period"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC027",
+    "title": "View and open a goal from the goals overview",
+    "description": "This verifies that goals are visible on the goals page and a user can open one for more detail before returning to the overview.",
+    "category": "Goals and Task Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/goals"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify current goals are displayed"
+      },
+      {
+        "type": "action",
+        "description": "Open a goal for details"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify goal details are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC028",
+    "title": "Create a note that includes wikilinks",
+    "description": "This verifies that a user can write a markdown note with internal links and keep it available for later knowledge work.",
+    "category": "Notes",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/notes/new"
+      },
+      {
+        "type": "action",
+        "description": "Create a new note with a unique title"
+      },
+      {
+        "type": "action",
+        "description": "Add markdown text with wikilinks to the body"
+      },
+      {
+        "type": "action",
+        "description": "Wait for auto-save to complete"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/notes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new note appears in the notes list"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the note content remains available for later use"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC029",
+    "title": "Finish the daily review flow",
+    "description": "This test verifies that a user can work through daily review content and complete the review experience.",
+    "category": "Review",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/review"
+      },
+      {
+        "type": "action",
+        "description": "Review the flashcards"
+      },
+      {
+        "type": "action",
+        "description": "Complete the habit review step"
+      },
+      {
+        "type": "action",
+        "description": "Advance through the review flow"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the review is marked complete"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the completed review state is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC030",
+    "title": "Review habit and mood trends on the insights page",
+    "description": "This verifies that a user can open insights and view the analytics needed to compare habits and mood patterns.",
+    "category": "Insights",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/insights"
+      },
+      {
+        "type": "action",
+        "description": "Review the available analytics panels"
+      },
+      {
+        "type": "action",
+        "description": "Compare the habit trend information"
+      },
+      {
+        "type": "action",
+        "description": "Review the mood trend information"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify analytics charts are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify summary pattern information is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC031",
+    "title": "Search finds matching content",
+    "description": "This test verifies that a user can search across their workspace and see relevant results returned for a valid query.",
+    "category": "Search",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/search"
+      },
+      {
+        "type": "action",
+        "description": "Enter a search query with known matches"
+      },
+      {
+        "type": "action",
+        "description": "Submit the search"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify matching results are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a relevant result can be opened"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC032",
+    "title": "Update AI preferences and save them",
+    "description": "This test verifies that a user can toggle AI-related preferences in settings and persist the changes.",
+    "category": "Settings and AI Usage",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/settings"
+      },
+      {
+        "type": "action",
+        "description": "Toggle learning mode"
+      },
+      {
+        "type": "action",
+        "description": "Toggle AI digest"
+      },
+      {
+        "type": "action",
+        "description": "Toggle auto-sync"
+      },
+      {
+        "type": "action",
+        "description": "Save the settings"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated preferences are visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected settings remain enabled or disabled as chosen"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC033",
+    "title": "Complete a routine from the routines page",
+    "description": "This verifies that a user can open routines and mark routine steps complete as part of the daily workflow.",
+    "category": "Routines",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/routines"
+      },
+      {
+        "type": "action",
+        "description": "Open the current routine"
+      },
+      {
+        "type": "action",
+        "description": "Mark the visible routine steps as completed"
+      },
+      {
+        "type": "action",
+        "description": "Continue through the routine flow"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify routine completion is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the routine remains recorded as completed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC034",
+    "title": "Enable an automation rule",
+    "description": "This test verifies that a user can enable a disabled automation rule and see it reflected in the updated configuration.",
+    "category": "Automation Rules",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/automation"
+      },
+      {
+        "type": "action",
+        "description": "Click a disabled automation rule"
+      },
+      {
+        "type": "action",
+        "description": "Enable the rule"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the rule is shown as enabled"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated rule configuration is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC035",
+    "title": "Create a note with wikilinks",
+    "description": "This test verifies that a user can write a markdown note containing wikilinks and save it successfully.",
+    "category": "Notes Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/notes/new"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the note title with a unique title"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the note content with markdown text and wikilinks"
+      },
+      {
+        "type": "action",
+        "description": "Save the note"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the saved note appears in the notes collection"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the note content is available for later search or linking"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC036",
+    "title": "Dismiss an inbox item",
+    "description": "This verifies that an inbox item can be dismissed and no longer remains in the inbox list.",
+    "category": "Capture Inbox",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/inbox"
+      },
+      {
+        "type": "action",
+        "description": "Create a new inbox item with a unique title"
+      },
+      {
+        "type": "action",
+        "description": "Dismiss the item"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the item is removed from the inbox"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC037",
+    "title": "Complete a morning or evening routine",
+    "description": "This test verifies that a user can open routines and complete routine steps end-to-end.",
+    "category": "Routines",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/routines"
+      },
+      {
+        "type": "action",
+        "description": "Open a routine"
+      },
+      {
+        "type": "action",
+        "description": "Mark a routine step complete"
+      },
+      {
+        "type": "action",
+        "description": "Complete the remaining visible routine steps"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify routine progress is updated"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the routine completion state is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC038",
+    "title": "Update and view a task from the task list",
+    "description": "This verifies that a user can edit a task inline and see the updated task in the task list.",
+    "category": "Tasks",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/tasks"
+      },
+      {
+        "type": "action",
+        "description": "Create or open a task for editing"
+      },
+      {
+        "type": "action",
+        "description": "Update the task details inline"
+      },
+      {
+        "type": "action",
+        "description": "Save the task changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated task is visible in the list"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the task remains available after editing"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC039",
+    "title": "Ask the assistant from the command palette",
+    "description": "This test verifies that a user can open the assistant from the command palette and view the resulting assistant interaction.",
+    "category": "Command Palette",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Press Ctrl+K"
+      },
+      {
+        "type": "action",
+        "description": "Choose the ask assistant action"
+      },
+      {
+        "type": "action",
+        "description": "Enter a question for the assistant"
+      },
+      {
+        "type": "action",
+        "description": "Submit the question"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an assistant interaction is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the conversation remains available for follow-up"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC040",
+    "title": "Complete routine steps and see progress update",
+    "description": "This verifies that morning or evening routine steps can be marked complete and that completion progress updates accordingly.",
+    "category": "Routines",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/routines"
+      },
+      {
+        "type": "action",
+        "description": "Mark a routine step as completed"
+      },
+      {
+        "type": "action",
+        "description": "Mark another routine step as completed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify routine progress is updated"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify completed routine steps remain checked"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC041",
+    "title": "Notifications list shows incoming items",
+    "description": "This test verifies that the notifications page displays the current set of notifications for the user to review.",
+    "category": "Notifications",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/notifications"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify notifications are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify notification details are available from the list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC042",
+    "title": "Browse goal and task lists",
+    "description": "This test verifies that a user can open goals and tasks and see their actionable items in the lists.",
+    "category": "Goals and Tasks",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/goals"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify goals are displayed"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/tasks"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify tasks are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC043",
+    "title": "Record a mood rating",
+    "description": "This test verifies that a user can set a mood rating and see the recorded mood entry on the habits page.",
+    "category": "Habits Tracking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/habits"
+      },
+      {
+        "type": "action",
+        "description": "Review the mood scale"
+      },
+      {
+        "type": "action",
+        "description": "Set a valid mood rating"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the mood rating is recorded"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the mood entry is visible in the habits view"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC044",
+    "title": "Ask the tutor a question and continue the conversation",
+    "description": "This test verifies that a user can ask a learning question in the AI tutor and receive a guided response that allows follow-up interaction.",
+    "category": "AI Tutor",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/ai/tutor"
+      },
+      {
+        "type": "action",
+        "description": "Ask a learning question about one of the notes"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a guided tutor response is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the conversation can continue with another message"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC045",
+    "title": "Inspect a background agent",
+    "description": "This test verifies that a user can open an agent and inspect its role or status before returning to the list.",
+    "category": "Background Agents",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/agents"
+      },
+      {
+        "type": "action",
+        "description": "Click a background agent"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the agent details are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the agent's role or status is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC046",
+    "title": "Notifications open to details and return to the list",
+    "description": "This test verifies that a user can open a notification to inspect it and then return to the notifications list.",
+    "category": "Notifications",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/notifications"
+      },
+      {
+        "type": "action",
+        "description": "Open a notification from the list"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify notification details are displayed"
+      },
+      {
+        "type": "action",
+        "description": "Return to the notifications list"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the notifications list is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC047",
+    "title": "Adjust an automation rule setting",
+    "description": "This test verifies that a user can change a rule's configuration and see the updated setting persist in the UI.",
+    "category": "Automation Rules",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/automation"
+      },
+      {
+        "type": "action",
+        "description": "Click an automation rule with adjustable settings"
+      },
+      {
+        "type": "action",
+        "description": "Change one rule setting"
+      },
+      {
+        "type": "action",
+        "description": "Save the rule configuration"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated rule configuration is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC048",
+    "title": "Open the tutor with notes context",
+    "description": "This test verifies that a user can open the AI tutor and see their notes context available for guided learning.",
+    "category": "AI Tutor",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/ai/tutor"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify notes context is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the tutor conversation area is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC049",
+    "title": "Review the automation rules list",
+    "description": "This test verifies that a user can open the automation rules page and review the existing rules list.",
+    "category": "Automation Rules",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/automation"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the automation rules list is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify at least one automation rule is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC050",
+    "title": "Search supports switching between result modes",
+    "description": "This test verifies that a user can review search results in different modes and still see relevant matches for the same query.",
+    "category": "Search",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard/search"
+      },
+      {
+        "type": "action",
+        "description": "Enter a search query with known matches"
+      },
+      {
+        "type": "action",
+        "description": "Switch to an alternate search mode"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify matching results are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the mode change updates the result set"
+      }
+    ],
+    "priority": "Medium"
+  }
+]

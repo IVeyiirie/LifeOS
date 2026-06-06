@@ -1,0 +1,24 @@
+{
+  "id": "8e7e6b87-b014-4557-b869-2743ecb07557",
+  "name": "Evening Wind-down",
+  "icon": "🌙",
+  "schedule": "evening",
+  "steps": [
+    {
+      "type": "review",
+      "subtype": "flashcards"
+    },
+    {
+      "type": "journal",
+      "templateId": "daily-journal"
+    },
+    {
+      "type": "link",
+      "href": "/dashboard/tasks",
+      "label": "Review tasks"
+    }
+  ],
+  "enabled": true,
+  "created": "2026-06-05T17:13:33.172Z",
+  "updated": "2026-06-05T17:13:33.172Z"
+}

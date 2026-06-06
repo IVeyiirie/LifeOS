@@ -1,0 +1,220 @@
+version: "2"
+type: frontend
+tech_stack:
+  - TypeScript
+  - Next.js 16 App Router
+  - React 19
+  - Tailwind CSS v4
+  - Shadcn UI
+  - Deepseek API
+  - PostgreSQL
+  - Neo4j
+  - Qdrant
+routes:
+  - path: /dashboard
+    file: app/(dashboard)/dashboard/page.tsx
+    auth_required: false
+    description: Main dashboard with day engine, AI digest, quick actions
+  - path: /dashboard/notes
+    file: app/(dashboard)/dashboard/notes/page.tsx
+    auth_required: false
+    description: Notes list
+  - path: /dashboard/notes/new
+    file: app/(dashboard)/dashboard/notes/new/page.tsx
+    auth_required: false
+    description: Create new note
+  - path: /dashboard/habits
+    file: app/(dashboard)/dashboard/habits/page.tsx
+    auth_required: false
+    description: Habit tracking and mood logging
+  - path: /dashboard/goals
+    file: app/(dashboard)/dashboard/goals/page.tsx
+    auth_required: false
+    description: Goals overview
+  - path: /dashboard/tasks
+    file: app/(dashboard)/dashboard/tasks/page.tsx
+    auth_required: false
+    description: Task list with inline edit
+  - path: /dashboard/inbox
+    file: app/(dashboard)/dashboard/inbox/page.tsx
+    auth_required: false
+    description: Capture inbox triage pipeline
+  - path: /dashboard/routines
+    file: app/(dashboard)/dashboard/routines/page.tsx
+    auth_required: false
+    description: Morning/evening routines
+  - path: /dashboard/review
+    file: app/(dashboard)/dashboard/review/page.tsx
+    auth_required: false
+    description: Daily review flashcards and habits
+  - path: /dashboard/insights
+    file: app/(dashboard)/dashboard/insights/page.tsx
+    auth_required: false
+    description: Analytics and mood charts
+  - path: /dashboard/ai/chat
+    file: app/(dashboard)/dashboard/ai/chat/page.tsx
+    auth_required: false
+    description: Life OS harness AI assistant chat
+  - path: /dashboard/ai/tutor
+    file: app/(dashboard)/dashboard/ai/tutor/page.tsx
+    auth_required: false
+    description: Socratic tutor on notes
+  - path: /dashboard/settings
+    file: app/(dashboard)/dashboard/settings/page.tsx
+    auth_required: false
+    description: Settings, API key, AI usage panel
+  - path: /dashboard/automation
+    file: app/(dashboard)/dashboard/automation/page.tsx
+    auth_required: false
+    description: Automation rules
+  - path: /dashboard/agents
+    file: app/(dashboard)/dashboard/agents/page.tsx
+    auth_required: false
+    description: Background AI agents
+  - path: /dashboard/search
+    file: app/(dashboard)/dashboard/search/page.tsx
+    auth_required: false
+    description: Fulltext and semantic search
+  - path: /dashboard/graph
+    file: app/(dashboard)/dashboard/graph/page.tsx
+    auth_required: false
+    description: Knowledge graph visualization
+  - path: /dashboard/notifications
+    file: app/(dashboard)/dashboard/notifications/page.tsx
+    auth_required: false
+    description: System notifications
+features:
+  - name: Dashboard Overview
+    description: View day engine, quick actions, AI digest, and system health
+    files:
+      - app/(dashboard)/dashboard/page.tsx
+      - components/dashboard/day-engine-card.tsx
+    entry_route: /dashboard
+    user_interactions:
+      - View Today's flow card with routines and review status
+      - Click quick action cards for notes, habits, goals, review
+      - Toggle AI digest daily/weekly period
+      - View system health status cards
+    api_calls:
+      - method: GET
+        endpoint: /api/day-engine
+      - method: GET
+        endpoint: /api/ai/digest?period=daily
+      - method: GET
+        endpoint: /api/health
+    auth_required: false
+  - name: Life OS AI Assistant
+    description: Harness agent chat with permission-gated actions
+    files:
+      - app/(dashboard)/dashboard/ai/chat/page.tsx
+      - components/ai/chat-interface.tsx
+      - lib/agents/harness/run.ts
+    entry_route: /dashboard/ai/chat
+    user_interactions:
+      - Type message in chat input and send
+      - View streaming assistant response
+      - Approve or reject proposed actions with check/x buttons
+      - Open floating assistant via bottom-right bot button
+      - Use command palette Cmd+K to ask assistant
+    api_calls:
+      - method: POST
+        endpoint: /api/agent/run
+      - method: POST
+        endpoint: /api/agent/actions/{id}
+    auth_required: false
+  - name: Notes Management
+    description: Create and edit markdown notes with wikilinks
+    files:
+      - app/(dashboard)/dashboard/notes/page.tsx
+      - app/(dashboard)/dashboard/notes/new/page.tsx
+      - components/editor/markdown-editor.tsx
+    entry_route: /dashboard/notes
+    user_interactions:
+      - Browse notes list
+      - Click New Note to create
+      - Edit note title and content with auto-save
+      - Navigate via sidebar
+    api_calls:
+      - method: GET
+        endpoint: /api/notes
+      - method: PUT
+        endpoint: /api/notes/{slug}
+    auth_required: false
+  - name: Habits Tracking
+    description: Log daily habits and mood ratings
+    files:
+      - app/(dashboard)/dashboard/habits/page.tsx
+    entry_route: /dashboard/habits
+    user_interactions:
+      - View habit list and streaks
+      - Toggle habit completion for today
+      - Set mood rating 1-10
+    api_calls:
+      - method: GET
+        endpoint: /api/habits
+      - method: POST
+        endpoint: /api/habits/{slug}
+    auth_required: false
+  - name: Capture Inbox
+    description: Quick capture and triage to notes, tasks, or goals
+    files:
+      - app/(dashboard)/dashboard/inbox/page.tsx
+      - components/inbox/inbox-panel.tsx
+    entry_route: /dashboard/inbox
+    user_interactions:
+      - View pending captures
+      - Triage item to note, task, goal, or dismiss
+      - Capture via command palette
+    api_calls:
+      - method: GET
+        endpoint: /api/inbox
+      - method: POST
+        endpoint: /api/inbox
+      - method: PUT
+        endpoint: /api/inbox/{id}
+    auth_required: false
+  - name: Settings and AI Usage
+    description: Configure Deepseek API key, features, themes, and view token usage
+    files:
+      - app/(dashboard)/dashboard/settings/page.tsx
+      - components/settings/ai-usage-panel.tsx
+    entry_route: /dashboard/settings
+    user_interactions:
+      - Enter and save Deepseek API key
+      - Toggle Learning Mode, AI Digest, Auto-Sync
+      - View AI usage stats and monthly cost projection
+      - Customize themes and profile
+    api_calls:
+      - method: GET
+        endpoint: /api/settings
+      - method: PUT
+        endpoint: /api/settings
+      - method: GET
+        endpoint: /api/ai/usage
+    auth_required: false
+  - name: Command Palette
+    description: Global Cmd+K navigation and quick capture
+    files:
+      - components/command-palette/command-palette.tsx
+    entry_route: /dashboard
+    user_interactions:
+      - Press Cmd+K or Ctrl+K to open palette
+      - Search commands and navigate
+      - Capture text to inbox or ask assistant
+    api_calls:
+      - method: POST
+        endpoint: /api/inbox
+    auth_required: false
+known_limitations:
+  - issue: No user authentication — single-user local app
+    location: app layout
+    impact: All routes accessible without login
+  - issue: Optional backends (Postgres, Neo4j, Qdrant, Redis) may show degraded health if not running
+    location: components/dashboard/health-status-cards.tsx
+    impact: Features work with local filesystem fallback
+  - issue: AI features require DEEPSEEK_API_KEY in settings or env
+    location: lib/ai/deepseek.ts
+    impact: Chat, digest, and harness return errors without API key
+  - issue: PWA service worker can cache stale JS in development
+    location: public/sw.js
+    impact: Hard refresh may be needed after code changes

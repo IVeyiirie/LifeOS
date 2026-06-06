@@ -3,6 +3,41 @@ import type { AppUpdate } from "./types";
 /** Curated release notes — add new entries at the top. */
 export const CHANGELOG: AppUpdate[] = [
   {
+    id: "2026-06-05-ci",
+    date: "2026-06-05",
+    title: "Continuous integration",
+    summary: "GitHub Actions now verifies every push and pull request to main.",
+    items: [
+      { tag: "improvement", text: "CI workflow runs typecheck and production build on push/PR to main." },
+    ],
+  },
+  {
+    id: "2026-06-05-note-creator",
+    date: "2026-06-05",
+    title: "Note creator redesign",
+    summary: "A cleaner writing experience with glass styling, Write/Preview mode, and smoother scrolling.",
+    items: [
+      { tag: "feature", text: "Glass header toolbar with grouped formatting actions and markdown insert snippets." },
+      { tag: "feature", text: "Write/Preview toggle, live word and character counts, and horizontal template picker." },
+      { tag: "improvement", text: "Wider note editor layout and app-wide thin transparent scrollbars." },
+      { tag: "fix", text: "Removed double scrollbars in the note creator so the page scrolls as one surface." },
+    ],
+  },
+  {
+    id: "2026-06-05-v1-5",
+    date: "2026-06-05",
+    version: "1.5",
+    title: "Life OS v1.5",
+    summary: "Calendar view, offline note drafts, infra health checks, and a Hindsight connection test in Settings.",
+    items: [
+      { tag: "feature", text: "Calendar page for day and week planning alongside tasks and routines." },
+      { tag: "feature", text: "Offline note drafts queue in IndexedDB and sync when you're back online." },
+      { tag: "feature", text: "Sync status toast after note saves so you know when changes landed." },
+      { tag: "feature", text: "Hindsight connection test in Settings to verify memory bank reachability." },
+      { tag: "improvement", text: "npm run infra:status script reports Docker services at a glance." },
+    ],
+  },
+  {
     id: "2026-06-05-agent-guide",
     date: "2026-06-05",
     title: "Smarter AI assistant",

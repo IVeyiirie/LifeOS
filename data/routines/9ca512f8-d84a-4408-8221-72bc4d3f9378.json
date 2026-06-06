@@ -1,0 +1,24 @@
+{
+  "id": "9ca512f8-d84a-4408-8221-72bc4d3f9378",
+  "name": "Morning Routine",
+  "icon": "☀️",
+  "schedule": "morning",
+  "steps": [
+    {
+      "type": "review",
+      "subtype": "daily"
+    },
+    {
+      "type": "journal",
+      "templateId": "daily-journal"
+    },
+    {
+      "type": "link",
+      "href": "/dashboard/habits",
+      "label": "Log habits"
+    }
+  ],
+  "enabled": true,
+  "created": "2026-06-05T17:13:33.170Z",
+  "updated": "2026-06-05T17:13:33.170Z"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "fd1e7e4d-dd18-4039-b311-64f5ffce3181",
+  "deck": "default",
+  "front": "What is the capital of France?",
+  "back": "Paris",
+  "tags": [
+    "geography"
+  ],
+  "created": "2026-06-05T19:20:40.750Z",
+  "updated": "2026-06-05T19:20:40.750Z",
+  "due": "2026-06-05",
+  "interval": 0,
+  "ease": 2.5,
+  "reps": 0
+}
