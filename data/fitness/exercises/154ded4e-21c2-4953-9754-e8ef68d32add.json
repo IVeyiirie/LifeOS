@@ -1,0 +1,11 @@
+{
+  "id": "154ded4e-21c2-4953-9754-e8ef68d32add",
+  "name": "Squat",
+  "muscleGroup": "legs",
+  "type": "strength",
+  "defaultSets": 4,
+  "defaultReps": 6,
+  "notes": "",
+  "created": "2026-06-06T17:59:10.410Z",
+  "updated": "2026-06-06T17:59:10.410Z"
+}

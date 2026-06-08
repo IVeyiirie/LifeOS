@@ -8,9 +8,15 @@ import { queryMemory } from "@/lib/agents/memory";
 import type { HarnessContextSnapshot } from "./types";
 import { HARNESS_AGENT_ID } from "./types";
 
+export type HarnessContextBuildOpts = {
+  noteLimit?: number;
+  goalLimit?: number;
+  memoryLimit?: number;
+};
+
 export async function buildHarnessContext(
   userQuery: string,
-  opts?: { noteLimit?: number; goalLimit?: number; memoryLimit?: number },
+  opts?: HarnessContextBuildOpts,
 ): Promise<HarnessContextSnapshot> {
   const noteLimit = opts?.noteLimit ?? 8;
   const goalLimit = opts?.goalLimit ?? 6;
@@ -36,6 +42,8 @@ export async function buildHarnessContext(
       slug: g.slug,
       title: g.title,
       progress: computeProgress(g),
+      description: g.description?.slice(0, 200) || undefined,
+      targetDate: g.targetDate,
     }));
 
   const streaks = await getStreaks().catch(() => ({} as Record<string, { current: number }>));

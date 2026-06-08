@@ -2,6 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Task } from "@/lib/tasks";
+import type { LocalTask } from "@/lib/offline/types";
+import {
+  createTaskOffline,
+  deleteTaskOffline,
+  loadTasksWithFallback,
+  updateTaskOffline,
+} from "@/lib/offline/mutations";
 import { SaveIndicator } from "@/components/ui/save-indicator";
 import { useDebouncedSave } from "@/hooks/use-debounced-save";
 
@@ -10,21 +17,39 @@ interface TaskListProps {
 }
 
 export default function TaskList({ initialTasks }: TaskListProps) {
-  const [tasks, setTasks] = useState(initialTasks);
+  const [tasks, setTasks] = useState<LocalTask[]>(initialTasks);
   const [newTitle, setNewTitle] = useState("");
+
+  const reloadTasks = useCallback(async () => {
+    const loaded = await loadTasksWithFallback(initialTasks);
+    setTasks(loaded);
+  }, [initialTasks]);
+
+  useEffect(() => {
+    void reloadTasks();
+  }, [reloadTasks]);
+
+  useEffect(() => {
+    function onRefresh() {
+      void reloadTasks();
+    }
+    window.addEventListener("offline-data-refreshed", onRefresh);
+    window.addEventListener("offline-queue-flushed", onRefresh);
+    window.addEventListener("offline-data-hydrated", onRefresh);
+    return () => {
+      window.removeEventListener("offline-data-refreshed", onRefresh);
+      window.removeEventListener("offline-queue-flushed", onRefresh);
+      window.removeEventListener("offline-data-hydrated", onRefresh);
+    };
+  }, [reloadTasks]);
 
   const createTask = useCallback(async (title: string) => {
     const trimmed = title.trim();
     if (!trimmed) return false;
-    const res = await fetch("/api/tasks", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: trimmed }),
-    });
-    if (!res.ok) return false;
-    const data = await res.json();
-    setTasks((prev) => [data.task, ...prev]);
+    const task = await createTaskOffline({ title: trimmed });
+    setTasks((prev) => [task, ...prev.filter((t) => t.id !== task.id)]);
     setNewTitle("");
+    window.dispatchEvent(new Event("offline-data-refreshed"));
     return true;
   }, []);
 
@@ -38,31 +63,24 @@ export default function TaskList({ initialTasks }: TaskListProps) {
   }, [newTitle, scheduleAdd]);
 
   async function toggleTask(id: string, completed: boolean) {
-    const res = await fetch(`/api/tasks/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed: !completed }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setTasks((prev) => prev.map((t) => (t.id === id ? data.task : t)));
+    const updated = await updateTaskOffline(id, { completed: !completed });
+    if (updated) {
+      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      window.dispatchEvent(new Event("offline-data-refreshed"));
     }
   }
 
   async function deleteTask(id: string) {
-    await fetch(`/api/tasks/${id}`, { method: "DELETE" });
+    await deleteTaskOffline(id);
     setTasks((prev) => prev.filter((t) => t.id !== id));
+    window.dispatchEvent(new Event("offline-data-refreshed"));
   }
 
   async function updateTask(id: string, patch: Partial<Task>) {
-    const res = await fetch(`/api/tasks/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(patch),
-    });
-    if (!res.ok) return false;
-    const data = await res.json();
-    setTasks((prev) => prev.map((t) => (t.id === id ? data.task : t)));
+    const updated = await updateTaskOffline(id, patch);
+    if (!updated) return false;
+    setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+    window.dispatchEvent(new Event("offline-data-refreshed"));
     return true;
   }
 
@@ -138,7 +156,7 @@ function TaskRow({
   onDelete,
   onUpdate,
 }: {
-  task: Task;
+  task: LocalTask;
   onToggle: (id: string, completed: boolean) => void;
   onDelete: (id: string) => void;
   onUpdate: (id: string, patch: Partial<Task>) => Promise<boolean>;
@@ -185,6 +203,9 @@ function TaskRow({
         />
         {task.dueDate && (
           <p className="text-xs text-muted-foreground">Due {task.dueDate}</p>
+        )}
+        {task._pendingCreate && (
+          <p className="text-[10px] text-amber-500">Pending sync</p>
         )}
       </div>
       <SaveIndicator status={status} className="shrink-0 hidden sm:inline-flex" />

@@ -3,9 +3,12 @@ import {
   readHabit,
   getLog,
   appendLog,
+  updateHabit,
+  deleteHabit,
   logHabitSchema,
+  updateHabitSchema,
 } from "@/lib/habits";
-import { upsertHabitLog } from "@/lib/db/postgres/habits";
+import { upsertHabit, upsertHabitLog, deleteHabitFromPostgres } from "@/lib/db/postgres/habits";
 
 export async function GET(
   _request: NextRequest,
@@ -17,7 +20,6 @@ export async function GET(
     return NextResponse.json({ error: "Habit not found" }, { status: 404 });
   }
 
-  // Get today's date in local timezone
   const today = new Date().toISOString().split("T")[0]!;
   const logs = await getLog(today);
 
@@ -25,6 +27,63 @@ export async function GET(
     habit,
     todayLog: logs.find((l) => l.habitSlug === slug) ?? null,
   });
+}
+
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ slug: string }> },
+) {
+  const { slug } = await params;
+  const existing = await readHabit(slug);
+  if (!existing) {
+    return NextResponse.json({ error: "Habit not found" }, { status: 404 });
+  }
+
+  try {
+    const body = await request.json();
+    const parsed = updateHabitSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid habit data", details: parsed.error.flatten() },
+        { status: 400 },
+      );
+    }
+
+    const habit = await updateHabit(slug, parsed.data);
+    if (!habit) {
+      return NextResponse.json({ error: "Habit not found" }, { status: 404 });
+    }
+
+    const pgSync = await upsertHabit(habit);
+    return NextResponse.json({ habit, sync: { fs: true, pg: pgSync.ok } });
+  } catch (error) {
+    console.error("Habit update error:", error);
+    return NextResponse.json({ error: "Failed to update habit" }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ slug: string }> },
+) {
+  const { slug } = await params;
+  const existing = await readHabit(slug);
+  if (!existing) {
+    return NextResponse.json({ error: "Habit not found" }, { status: 404 });
+  }
+
+  try {
+    const ok = await deleteHabit(slug);
+    if (!ok) {
+      return NextResponse.json({ error: "Failed to delete habit" }, { status: 500 });
+    }
+
+    const pgSync = await deleteHabitFromPostgres(slug);
+    return NextResponse.json({ deleted: true, sync: { fs: true, pg: pgSync.ok } });
+  } catch (error) {
+    console.error("Habit delete error:", error);
+    return NextResponse.json({ error: "Failed to delete habit" }, { status: 500 });
+  }
 }
 
 export async function POST(
@@ -59,7 +118,6 @@ export async function POST(
     };
 
     await appendLog(date, logEntry);
-    // Best-effort Postgres sync
     const pgSync = await upsertHabitLog(logEntry);
 
     return NextResponse.json({

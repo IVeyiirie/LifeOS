@@ -1,0 +1,15 @@
+{
+  "id": "0fa386ef-b036-4ff4-b102-c08affb891ed",
+  "name": "Apple (medium)",
+  "brand": "",
+  "category": "fruits",
+  "calories": 95,
+  "protein": 0.5,
+  "carbs": 25,
+  "fat": 0.3,
+  "servingSize": 1,
+  "servingUnit": "1 apple",
+  "favorite": false,
+  "created": "2026-06-06T18:44:21.176Z",
+  "updated": "2026-06-06T18:44:21.176Z"
+}

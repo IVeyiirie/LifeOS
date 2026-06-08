@@ -1,0 +1,15 @@
+{
+  "id": "c04de47e-50a3-4540-abac-76cfa1dfefe3",
+  "name": "White bread (2 slices)",
+  "brand": "",
+  "category": "carbs",
+  "calories": 160,
+  "protein": 6,
+  "carbs": 30,
+  "fat": 2,
+  "servingSize": 1,
+  "servingUnit": "2 slices",
+  "favorite": false,
+  "created": "2026-06-06T18:44:21.160Z",
+  "updated": "2026-06-06T18:44:21.160Z"
+}

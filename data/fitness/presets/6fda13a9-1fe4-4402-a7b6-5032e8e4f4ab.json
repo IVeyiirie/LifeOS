@@ -1,0 +1,45 @@
+{
+  "id": "6fda13a9-1fe4-4402-a7b6-5032e8e4f4ab",
+  "name": "Bulking breakfast",
+  "mealType": "breakfast",
+  "description": "Oats, eggs, milk, banana — ~700 kcal",
+  "items": [
+    {
+      "foodId": "c5bd4411-68db-4884-a353-74b94a8368d0",
+      "name": "Oats (dry 80g)",
+      "quantity": 1,
+      "calories": 300,
+      "protein": 10,
+      "carbs": 54,
+      "fat": 5
+    },
+    {
+      "foodId": "4e2fd7ab-3bb0-4d29-a8ad-eb1f5e81166f",
+      "name": "Eggs (2 large)",
+      "quantity": 1,
+      "calories": 140,
+      "protein": 12,
+      "carbs": 1,
+      "fat": 10
+    },
+    {
+      "foodId": "88a8a185-f392-49cd-a046-ddb4e011e0cc",
+      "name": "Whole milk (250ml)",
+      "quantity": 1,
+      "calories": 150,
+      "protein": 8,
+      "carbs": 12,
+      "fat": 8
+    },
+    {
+      "foodId": "65e80409-ded5-4016-b665-70fbdd6365d9",
+      "name": "Banana (medium)",
+      "quantity": 1,
+      "calories": 105,
+      "protein": 1,
+      "carbs": 27,
+      "fat": 0.3
+    }
+  ],
+  "created": "2026-06-06T18:44:21.288Z"
+}

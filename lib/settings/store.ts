@@ -8,6 +8,8 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import path from "node:path";
+import type { AgentPersonaId } from "@/lib/agents/harness/personas";
+import type { ContextBudgetPreset } from "@/lib/agents/harness/context-budget";
 
 export interface AppSettings {
   deepseekApiKey: string;
@@ -16,7 +18,12 @@ export interface AppSettings {
   activeThemeId: string;
   displayName: string;
   digestEnabled: boolean;
+  briefWebTopics: string;
   autoSync: boolean;
+  agentPersona: AgentPersonaId;
+  agentCustomInstructions: string;
+  /** Harness context token budget preset */
+  agentContextBudget: ContextBudgetPreset;
 }
 
 const SETTINGS_DIR = path.join(process.cwd(), ".rpiv", "settings");
@@ -29,7 +36,11 @@ const DEFAULT_SETTINGS: AppSettings = {
   activeThemeId: "dark-neutral",
   displayName: "You",
   digestEnabled: true,
+  briefWebTopics: "",
   autoSync: true,
+  agentPersona: "default",
+  agentCustomInstructions: "",
+  agentContextBudget: "balanced",
 };
 
 function ensureDir() {

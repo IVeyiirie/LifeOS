@@ -1,0 +1,36 @@
+{
+  "id": "473f729b-e4f9-463f-b225-51c7438f7dc1",
+  "name": "Evening mass meal",
+  "mealType": "dinner",
+  "description": "Beef, potato, veg",
+  "items": [
+    {
+      "foodId": "0139e11d-7b57-4ea8-9f7c-698d495d44bb",
+      "name": "Lean beef mince (100g)",
+      "quantity": 1,
+      "calories": 250,
+      "protein": 26,
+      "carbs": 0,
+      "fat": 15
+    },
+    {
+      "foodId": "0ee507ff-705c-473a-b320-98db0e43b9f0",
+      "name": "Sweet potato (200g)",
+      "quantity": 1,
+      "calories": 180,
+      "protein": 3,
+      "carbs": 41,
+      "fat": 0
+    },
+    {
+      "foodId": "3acf694d-4a51-4db0-88b9-8db18a43c9a6",
+      "name": "Broccoli (150g)",
+      "quantity": 1,
+      "calories": 50,
+      "protein": 4,
+      "carbs": 10,
+      "fat": 0.5
+    }
+  ],
+  "created": "2026-06-06T18:44:21.298Z"
+}

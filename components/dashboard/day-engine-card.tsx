@@ -12,6 +12,8 @@ import {
   Loader2,
 } from "lucide-react";
 import GlassPanel from "@/components/layout/glass-panel";
+import { loadDayOverviewWithFallback } from "@/lib/offline/mutations";
+import { useOffline } from "@/components/offline/offline-provider";
 
 interface DayModuleStatus {
   label: string;
@@ -50,12 +52,24 @@ const STATUS_STYLE = {
 export default function DayEngineCard() {
   const [overview, setOverview] = useState<DayOverview | null>(null);
   const [loading, setLoading] = useState(true);
+  const { isOffline } = useOffline();
 
   useEffect(() => {
-    fetch("/api/day-engine")
-      .then((r) => r.json())
+    loadDayOverviewWithFallback()
       .then(setOverview)
       .finally(() => setLoading(false));
+
+    function refresh() {
+      void loadDayOverviewWithFallback().then(setOverview);
+    }
+    window.addEventListener("offline-data-refreshed", refresh);
+    window.addEventListener("offline-queue-flushed", refresh);
+    window.addEventListener("offline-data-hydrated", refresh);
+    return () => {
+      window.removeEventListener("offline-data-refreshed", refresh);
+      window.removeEventListener("offline-queue-flushed", refresh);
+      window.removeEventListener("offline-data-hydrated", refresh);
+    };
   }, []);
 
   if (loading) {
@@ -97,6 +111,11 @@ export default function DayEngineCard() {
             {overview.inboxPending} capture{overview.inboxPending !== 1 ? "s" : ""}
           </Link>
         )}
+        {isOffline && (
+          <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
+            Offline snapshot
+          </span>
+        )}
       </div>
 
       <div className="grid sm:grid-cols-2 gap-3">
@@ -129,7 +148,7 @@ export default function DayEngineCard() {
         })}
       </div>
 
-      {overview.suggestions.length > 0 && (
+      {overview.suggestions.length > 0 && !isOffline && (
         <div className="mt-4 pt-4 border-t border-border/30 space-y-2">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             Suggested next

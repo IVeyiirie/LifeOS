@@ -1,21 +1,28 @@
 // public/sw.js — Manual service worker for Life OS PWA
 // Cache strategies implemented without Workbox (Turbopack-compatible)
 
-const STATIC_CACHE = "life-os-static-v4";
-const NAV_CACHE = "life-os-nav-v4";
-const ASSET_CACHE = "life-os-assets-v4";
-const API_CACHE = "life-os-api-v4";
+const STATIC_CACHE = "life-os-static-v6";
+const NAV_CACHE = "life-os-nav-v6";
+const ASSET_CACHE = "life-os-assets-v6";
+const API_CACHE = "life-os-api-v6";
 
 const FETCH_TIMEOUT_MS = 15_000;
 
-// Assets to pre-cache on install (critical boot path)
+/** Agent + AI routes can run 30–120s (tool rounds, web search, streaming). */
+const BYPASS_SW_PREFIXES = ["/api/agent/", "/api/ai/"];
+
 const PRECACHE_URLS = [
   "/",
   "/dashboard",
-  "/dashboard/notes",
+  "/dashboard/tasks",
   "/dashboard/habits",
-  "/dashboard/flashcards/review",
+  "/dashboard/calendar",
+  "/dashboard/notes",
+  "/dashboard/notes/new",
   "/dashboard/journal",
+  "/dashboard/review",
+  "/dashboard/inbox",
+  "/dashboard/settings",
 ];
 
 // Install: pre-cache critical pages
@@ -68,6 +75,11 @@ self.addEventListener("fetch", (event) => {
 
   // Service worker script itself — never cache
   if (url.pathname === "/sw.js") return;
+
+  // Long-running / streaming APIs — pass through to network (no SW timeout)
+  if (BYPASS_SW_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+    return;
+  }
 
   // Health + mutations — always hit network (never show stale offline state)
   if (
@@ -172,7 +184,12 @@ async function networkFirst(request, cacheName) {
 }
 
 function offlineNavigationResponse() {
-  return new Response(
+  return caches.open(NAV_CACHE).then(async (cache) => {
+    for (const path of ["/dashboard", "/"]) {
+      const cached = await cache.match(path);
+      if (cached) return cached;
+    }
+    return new Response(
     `<!DOCTYPE html>
         <html>
           <head><title>Reconnecting — Life OS</title>
@@ -195,11 +212,12 @@ function offlineNavigationResponse() {
             </div>
           </body>
         </html>`,
-    {
-      status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8" },
-    }
-  );
+      {
+        status: 200,
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      }
+    );
+  });
 }
 
 function networkErrorResponse(request) {
@@ -218,7 +236,10 @@ function isCacheableApi(pathname) {
     pathname === "/api/habits" ||
     pathname === "/api/goals" ||
     pathname === "/api/tasks" ||
-    pathname.startsWith("/api/flashcards")
+    pathname === "/api/calendar" ||
+    pathname === "/api/day-engine" ||
+    pathname.startsWith("/api/flashcards") ||
+    pathname.startsWith("/api/notes/")
   );
 }
 

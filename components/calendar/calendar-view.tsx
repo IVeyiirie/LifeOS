@@ -29,6 +29,10 @@ import {
   weekDaysFromStart,
 } from "@/lib/dates/local";
 import { Button } from "@/components/ui/button";
+import { buildLocalCalendar } from "@/lib/offline/calendar-local";
+import { getLocalCalendarCache, putLocalCalendarCache } from "@/lib/offline/local-store";
+import { createTaskOffline } from "@/lib/offline/mutations";
+import { canReachServer } from "@/lib/offline/connectivity";
 
 type CalendarApiResponse = {
   start: string;
@@ -158,10 +162,37 @@ export default function CalendarView() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/calendar?start=${start}&end=${end}`, { cache: "no-store" });
-      if (res.ok) {
-        setData(await res.json());
+      const online = await canReachServer();
+      if (online) {
+        const res = await fetch(`/api/calendar?start=${start}&end=${end}`, { cache: "no-store" });
+        if (res.ok) {
+          const json = (await res.json()) as CalendarApiResponse;
+          setData(json);
+          await putLocalCalendarCache({
+            key: `${start}:${end}`,
+            start: json.start,
+            end: json.end,
+            events: json.events,
+            countsByDate: json.countsByDate,
+            cachedAt: Date.now(),
+          });
+          return;
+        }
       }
+
+      const cached = await getLocalCalendarCache(start, end);
+      if (cached) {
+        setData({
+          start: cached.start,
+          end: cached.end,
+          events: cached.events,
+          countsByDate: cached.countsByDate,
+        });
+        return;
+      }
+
+      const local = await buildLocalCalendar(start, end);
+      setData(local);
     } finally {
       setLoading(false);
     }
@@ -220,14 +251,14 @@ export default function CalendarView() {
     setQuickAddBusy(true);
     setQuickAddMsg(null);
     try {
-      const res = await fetch("/api/tasks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, dueDate: selectedDate, priority: "medium" }),
+      await createTaskOffline({
+        title,
+        dueDate: selectedDate,
+        priority: "medium",
       });
-      if (!res.ok) throw new Error("Failed to create task");
       setTaskTitle("");
       setQuickAddMsg("Task added");
+      window.dispatchEvent(new Event("offline-data-refreshed"));
       await load();
     } catch {
       setQuickAddMsg("Could not add task");

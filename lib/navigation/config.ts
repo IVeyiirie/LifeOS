@@ -21,6 +21,7 @@ import {
   Sun,
   Target,
   Zap,
+  Dumbbell,
 } from "lucide-react";
 
 export type NavItemDef = {
@@ -80,6 +81,7 @@ export const NAV_GROUPS: NavGroupDef[] = [
     defaultOpen: true,
     items: [
       { id: "habits", href: "/dashboard/habits", label: "Habits", icon: Activity, paletteTier: "primary" },
+      { id: "fitness", href: "/dashboard/fitness", label: "Fitness", icon: Dumbbell, paletteTier: "primary" },
       { id: "flashcards", href: "/dashboard/flashcards", label: "Flashcards", icon: BrainCircuit, paletteTier: "primary" },
     ],
   },

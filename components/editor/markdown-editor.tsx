@@ -42,6 +42,7 @@ import {
   type NoteSaveResult,
   type NoteSaveSyncStep,
 } from "@/lib/offline/note-drafts";
+import { getNoteSummariesForAutocomplete } from "@/lib/offline/mutations";
 
 interface MarkdownEditorProps {
   initialTitle?: string;
@@ -196,9 +197,8 @@ export default function MarkdownEditor({
   const [availableNotes, setAvailableNotes] = useState<{ slug: string; title: string }[]>([]);
 
   useEffect(() => {
-    fetch("/api/notes/autocomplete")
-      .then((res) => res.json())
-      .then((data) => setAvailableNotes(data.notes || []))
+    getNoteSummariesForAutocomplete()
+      .then((notes) => setAvailableNotes(notes))
       .catch(() => {});
   }, []);
 
@@ -224,6 +224,10 @@ export default function MarkdownEditor({
       return true;
     }
     if (result.queued) {
+      if (result.note?.slug) {
+        noteSlugRef.current = result.note.slug;
+        hasCreatedRef.current = true;
+      }
       setSaveStatus("offline");
       setIsDirty(false);
       window.dispatchEvent(new Event("note-draft-queued"));

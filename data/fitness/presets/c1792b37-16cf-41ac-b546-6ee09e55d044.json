@@ -1,0 +1,36 @@
+{
+  "id": "c1792b37-16cf-41ac-b546-6ee09e55d044",
+  "name": "Post-workout stack",
+  "mealType": "snack",
+  "description": "Shake + banana after training",
+  "items": [
+    {
+      "foodId": "6d1eddc1-9541-4fe1-8006-9d77b7d41821",
+      "name": "Whey protein shake",
+      "quantity": 1,
+      "calories": 120,
+      "protein": 24,
+      "carbs": 3,
+      "fat": 1
+    },
+    {
+      "foodId": "65e80409-ded5-4016-b665-70fbdd6365d9",
+      "name": "Banana (medium)",
+      "quantity": 1,
+      "calories": 105,
+      "protein": 1,
+      "carbs": 27,
+      "fat": 0.3
+    },
+    {
+      "foodId": "7e0df376-9cc1-4a7f-9725-7af8d778aee8",
+      "name": "Chocolate milk (300ml)",
+      "quantity": 1,
+      "calories": 210,
+      "protein": 8,
+      "carbs": 26,
+      "fat": 8
+    }
+  ],
+  "created": "2026-06-06T18:44:21.293Z"
+}

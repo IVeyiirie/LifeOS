@@ -1,8 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateDigest } from "@/lib/ai/digest";
 import type { DigestPeriod } from "@/lib/ai/digest";
+import { readSettings } from "@/lib/settings/store";
 
 export async function GET(request: NextRequest) {
+  const settings = readSettings();
+  if (!settings.digestEnabled) {
+    return NextResponse.json(
+      { error: "AI digest is disabled in Settings.", disabled: true },
+      { status: 403 },
+    );
+  }
+
   const period = (request.nextUrl.searchParams.get("period") ?? "daily") as DigestPeriod;
 
   if (period !== "daily" && period !== "weekly") {

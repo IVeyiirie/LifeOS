@@ -1,0 +1,11 @@
+{
+  "id": "cb8854f8-be69-45fd-ab77-b44a81c4e39b",
+  "name": "Bench press",
+  "muscleGroup": "chest",
+  "type": "strength",
+  "defaultSets": 4,
+  "defaultReps": 8,
+  "notes": "",
+  "created": "2026-06-06T17:59:10.407Z",
+  "updated": "2026-06-06T17:59:10.407Z"
+}

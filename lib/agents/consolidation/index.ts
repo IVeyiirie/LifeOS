@@ -10,6 +10,7 @@
 import { registerAgent } from "@/lib/agents/runtime";
 import type { AgentContext } from "@/lib/agents/runtime";
 import { writeMemory } from "@/lib/agents/memory";
+import { consolidateAgentMemories } from "@/lib/agents/memory-consolidation";
 import { listNoteFiles, readNoteFile } from "@/lib/notes/fs";
 import { chatComplete } from "@/lib/ai/deepseek";
 import type { ChatMessage } from "@/lib/ai/deepseek";
@@ -213,6 +214,16 @@ registerAgent("consolidation", async (ctx: AgentContext) => {
     },
   });
   observationCount++;
+
+  // 8. Hindsight memory consolidation (reflect + weekly synthesis)
+  ctx.log("Running Hindsight memory consolidation...");
+  const memoryResult = await consolidateAgentMemories({ agentId: "consolidation" });
+  if (memoryResult.synthesis) {
+    ctx.log(`Memory synthesis: ${memoryResult.synthesis.slice(0, 120)}...`);
+    observationCount++;
+  } else if (memoryResult.error) {
+    ctx.log(`Memory consolidation skipped: ${memoryResult.error}`);
+  }
 
   ctx.log(`Complete: ${observationCount} observations written`);
   return {

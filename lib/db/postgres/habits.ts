@@ -172,3 +172,19 @@ export async function getHabitLogsInRange(
     mood: r.mood ?? undefined,
   }));
 }
+
+export async function deleteHabitFromPostgres(
+  slug: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const pg = getPostgresClient();
+  if (!pg) return { ok: false, error: "Postgres unavailable" };
+
+  try {
+    await pg.query("DELETE FROM habits WHERE slug = $1", [slug]);
+    return { ok: true };
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Unknown Postgres error";
+    return { ok: false, error: message };
+  }
+}

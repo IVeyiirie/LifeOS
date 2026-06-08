@@ -1,0 +1,15 @@
+{
+  "id": "7e0df376-9cc1-4a7f-9725-7af8d778aee8",
+  "name": "Chocolate milk (300ml)",
+  "brand": "",
+  "category": "drinks",
+  "calories": 210,
+  "protein": 8,
+  "carbs": 26,
+  "fat": 8,
+  "servingSize": 1,
+  "servingUnit": "300ml",
+  "favorite": false,
+  "created": "2026-06-06T18:44:21.191Z",
+  "updated": "2026-06-06T18:44:21.191Z"
+}

@@ -41,6 +41,8 @@ export const createHabitSchema = z.object({
   color: z.string().optional(),
 });
 
+export const updateHabitSchema = createHabitSchema.omit({ slug: true }).partial();
+
 export const logHabitSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   completed: z.boolean().default(true),

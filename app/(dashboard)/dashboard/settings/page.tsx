@@ -1,10 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Key, Brain, Bell, Check, Palette, BarChart3 } from "lucide-react";
+import { Key, Brain, Bell, Check, Palette, BarChart3, Sparkles } from "lucide-react";
 import ThemeSettings from "@/components/settings/theme-settings";
 import AiUsagePanel from "@/components/settings/ai-usage-panel";
 import { HindsightConnectionTest } from "@/components/settings/hindsight-connection-test";
+import { HarnessEditorPanel } from "@/components/settings/harness-editor";
+import { ScheduledJobsPanel } from "@/components/settings/scheduled-jobs-panel";
+import {
+  CONTEXT_BUDGET_PRESETS,
+  type ContextBudgetPreset,
+} from "@/lib/agents/harness/context-budget";
+import {
+  AGENT_PERSONAS,
+  type AgentPersonaId,
+} from "@/lib/agents/harness/personas";
 
 interface SettingsData {
   deepseekApiKey: string;
@@ -12,7 +22,11 @@ interface SettingsData {
   learningMode: boolean;
   theme: "dark" | "light" | "system";
   digestEnabled: boolean;
+  briefWebTopics: string;
   autoSync: boolean;
+  agentPersona: AgentPersonaId;
+  agentCustomInstructions: string;
+  agentContextBudget: ContextBudgetPreset;
 }
 
 export default function SettingsPage() {
@@ -21,6 +35,8 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [apiKeyInput, setApiKeyInput] = useState("");
+  const [briefTopicsInput, setBriefTopicsInput] = useState("");
+  const [customInstructionsInput, setCustomInstructionsInput] = useState("");
 
   useEffect(() => {
     fetchSettings();
@@ -32,6 +48,8 @@ export default function SettingsPage() {
       const data = await res.json();
       setSettings(data);
       setApiKeyInput("");
+      setBriefTopicsInput(data.briefWebTopics ?? "");
+      setCustomInstructionsInput(data.agentCustomInstructions ?? "");
     } catch {
       // ignore
     } finally {
@@ -130,6 +148,83 @@ export default function SettingsPage() {
         <AiUsagePanel />
       </Section>
 
+      {/* Agent harness (Pi-style) */}
+      <Section icon={<Brain className="w-4 h-4" />} title="Agent harness">
+        <HarnessEditorPanel />
+      </Section>
+
+      {/* Agent persona */}
+      <Section icon={<Sparkles className="w-4 h-4" />} title="Agent persona">
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium">Behavior style</label>
+            <p className="text-xs text-muted-foreground">
+              How the Life OS assistant responds in chat and the floating assistant
+            </p>
+            <select
+              value={settings?.agentPersona ?? "default"}
+              onChange={(e) =>
+                saveSettings({ agentPersona: e.target.value as AgentPersonaId })
+              }
+              className="w-full text-sm rounded-lg border border-border/50 bg-background px-3 py-2"
+            >
+              {AGENT_PERSONAS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-muted-foreground">
+              {AGENT_PERSONAS.find((p) => p.id === (settings?.agentPersona ?? "default"))
+                ?.description}
+            </p>
+          </div>
+          {(settings?.agentPersona ?? "default") === "custom" && (
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">Custom instructions</label>
+              <textarea
+                value={customInstructionsInput}
+                onChange={(e) => setCustomInstructionsInput(e.target.value)}
+                onBlur={() => {
+                  if (
+                    customInstructionsInput !== (settings?.agentCustomInstructions ?? "")
+                  ) {
+                    void saveSettings({ agentCustomInstructions: customInstructionsInput });
+                  }
+                }}
+                rows={4}
+                placeholder="e.g. Always respond in bullet points. Reference my weekly goals."
+                className="w-full text-sm rounded-lg border border-border/50 bg-background px-3 py-2 resize-y"
+              />
+            </div>
+          )}
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium">Context budget</label>
+            <p className="text-xs text-muted-foreground">
+              How much snapshot context and history the harness loads per turn
+            </p>
+            <select
+              value={settings?.agentContextBudget ?? "balanced"}
+              onChange={(e) =>
+                saveSettings({ agentContextBudget: e.target.value as ContextBudgetPreset })
+              }
+              className="w-full text-sm rounded-lg border border-border/50 bg-background px-3 py-2"
+            >
+              {(Object.keys(CONTEXT_BUDGET_PRESETS) as ContextBudgetPreset[]).map((key) => (
+                <option key={key} value={key}>
+                  {CONTEXT_BUDGET_PRESETS[key].label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </Section>
+
+      {/* Scheduled harness jobs */}
+      <Section icon={<Bell className="w-4 h-4" />} title="Scheduled harness jobs">
+        <ScheduledJobsPanel />
+      </Section>
+
       {/* Features */}
       <Section icon={<Brain className="w-4 h-4" />} title="Features">
         <div className="space-y-4">
@@ -156,11 +251,31 @@ export default function SettingsPage() {
             </div>
           )}
           <ToggleRow
-            label="AI Digest"
-            description="Generate daily/weekly AI summaries of your habits, flashcards, and notes"
+            label="Daily Brief"
+            description="Proactive AI summary on the dashboard — priorities, schedule, memory insights"
             checked={settings?.digestEnabled ?? true}
-            onChange={(v) => saveSettings({ digestEnabled: v as any })}
+            onChange={(v) => saveSettings({ digestEnabled: v as boolean })}
           />
+          {settings?.digestEnabled && (
+            <div className="space-y-1.5 pl-1">
+              <label className="text-sm font-medium">Web topics (optional)</label>
+              <p className="text-xs text-muted-foreground">
+                Comma-separated searches included in your daily brief, e.g. AI research, productivity
+              </p>
+              <input
+                type="text"
+                value={briefTopicsInput}
+                onChange={(e) => setBriefTopicsInput(e.target.value)}
+                onBlur={() => {
+                  if (briefTopicsInput !== (settings?.briefWebTopics ?? "")) {
+                    void saveSettings({ briefWebTopics: briefTopicsInput });
+                  }
+                }}
+                placeholder="latest AI research papers"
+                className="w-full text-sm rounded-lg border border-border/50 bg-background px-3 py-2"
+              />
+            </div>
+          )}
           <ToggleRow
             label="Auto-Sync"
             description="Automatically sync notes to Postgres, Neo4j, and Qdrant on save"

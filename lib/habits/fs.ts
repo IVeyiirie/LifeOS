@@ -1,9 +1,9 @@
 import {
-  access,
   mkdir,
   readdir,
   readFile,
   writeFile,
+  unlink,
 } from "node:fs/promises";
 import path from "node:path";
 import { habitSlugSchema, type Habit, type HabitLog } from "./schemas";
@@ -102,8 +102,35 @@ export async function readHabit(slug: string): Promise<Habit | null> {
 
 export async function writeHabit(habit: Habit): Promise<Habit> {
   await ensureDirs();
-  await writeFile(habitFilePath(habit.slug), habitToMarkdown(habit), "utf8");
-  return habit;
+  const withUpdated = { ...habit, updated: new Date().toISOString() };
+  await writeFile(habitFilePath(withUpdated.slug), habitToMarkdown(withUpdated), "utf8");
+  return withUpdated;
+}
+
+export async function updateHabit(
+  slug: string,
+  data: Partial<Omit<Habit, "slug" | "created">>,
+): Promise<Habit | null> {
+  const existing = await readHabit(slug);
+  if (!existing) return null;
+
+  const updated: Habit = {
+    ...existing,
+    ...data,
+    slug,
+    updated: new Date().toISOString(),
+  };
+
+  return writeHabit(updated);
+}
+
+export async function deleteHabit(slug: string): Promise<boolean> {
+  try {
+    await unlink(habitFilePath(slug));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // ─── Logging ─────────────────────────────────────────────

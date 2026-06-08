@@ -1,0 +1,28 @@
+{
+  "enabledReadTools": [
+    "search_notes",
+    "get_note",
+    "list_open_tasks",
+    "get_calendar_events",
+    "read_harness_file",
+    "list_harness_tools",
+    "list_skills",
+    "load_skill",
+    "list_packages",
+    "web_search",
+    "harness_ping"
+  ],
+  "enabledWriteActions": [
+    "create_task",
+    "create_goal",
+    "update_note_title",
+    "complete_routine",
+    "capture_inbox",
+    "enqueue_async_job",
+    "write_extension",
+    "reload_harness",
+    "install_package",
+    "uninstall_package"
+  ],
+  "devExtensionsEnabled": true
+}

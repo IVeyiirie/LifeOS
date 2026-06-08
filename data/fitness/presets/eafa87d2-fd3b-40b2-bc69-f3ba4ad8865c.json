@@ -1,0 +1,36 @@
+{
+  "id": "eafa87d2-fd3b-40b2-bc69-f3ba4ad8865c",
+  "name": "High-protein lunch",
+  "mealType": "lunch",
+  "description": "Chicken, rice, yogurt",
+  "items": [
+    {
+      "foodId": "1a41a71c-5c13-4d82-b98d-e02f89d0a65c",
+      "name": "Chicken breast (100g)",
+      "quantity": 1,
+      "calories": 165,
+      "protein": 31,
+      "carbs": 0,
+      "fat": 3.6
+    },
+    {
+      "foodId": "cb904831-2deb-429d-8ab1-6b300f49b235",
+      "name": "Rice white (cooked 200g)",
+      "quantity": 1,
+      "calories": 260,
+      "protein": 5,
+      "carbs": 56,
+      "fat": 0.5
+    },
+    {
+      "foodId": "7b53e13f-fbd7-41ec-ad8b-c55918ee16e4",
+      "name": "Greek yogurt (200g)",
+      "quantity": 1,
+      "calories": 130,
+      "protein": 20,
+      "carbs": 8,
+      "fat": 0
+    }
+  ],
+  "created": "2026-06-06T18:44:21.292Z"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "2f61b63e-307a-4bac-831c-5a246981c54f",
+  "name": "Bagel plain",
+  "brand": "",
+  "category": "carbs",
+  "calories": 280,
+  "protein": 11,
+  "carbs": 55,
+  "fat": 1.5,
+  "servingSize": 1,
+  "servingUnit": "1 bagel",
+  "favorite": false,
+  "created": "2026-06-06T18:44:21.164Z",
+  "updated": "2026-06-06T18:44:21.164Z"
+}

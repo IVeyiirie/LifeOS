@@ -1,0 +1,11 @@
+{
+  "id": "example-json",
+  "description": "JSON extension — no tsx in the Next.js bundle",
+  "readTools": [
+    {
+      "name": "harness_ping",
+      "description": "Health check for harness extensions",
+      "handler": "ping"
+    }
+  ]
+}

@@ -2,6 +2,8 @@ export {
   listHabits,
   readHabit,
   writeHabit,
+  updateHabit,
+  deleteHabit,
   getLog,
   appendLog,
   getStreaks,
@@ -10,6 +12,7 @@ export {
   habitSchema,
   habitSlugSchema,
   createHabitSchema,
+  updateHabitSchema,
   logHabitSchema,
 } from "./schemas";
 export type { Habit, HabitLog } from "./schemas";

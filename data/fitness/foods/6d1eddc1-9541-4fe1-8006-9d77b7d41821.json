@@ -1,0 +1,15 @@
+{
+  "id": "6d1eddc1-9541-4fe1-8006-9d77b7d41821",
+  "name": "Whey protein shake",
+  "brand": "",
+  "category": "protein",
+  "calories": 120,
+  "protein": 24,
+  "carbs": 3,
+  "fat": 1,
+  "servingSize": 1,
+  "servingUnit": "scoop",
+  "favorite": false,
+  "created": "2026-06-06T18:44:21.122Z",
+  "updated": "2026-06-06T18:44:21.122Z"
+}

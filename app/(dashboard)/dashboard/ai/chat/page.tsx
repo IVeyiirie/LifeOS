@@ -17,7 +17,7 @@ function ChatPageInner() {
           <h1 className="text-2xl font-bold tracking-tight">Life OS Assistant</h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Single harness agent — context-aware, permission-gated actions
+          Single harness agent — dynamic tools, skills, dev extensions (Pi-style)
         </p>
       </div>
       <ChatInterface initialPrompt={prompt} source="chat" />

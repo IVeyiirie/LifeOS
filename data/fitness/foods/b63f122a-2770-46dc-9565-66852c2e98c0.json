@@ -1,0 +1,15 @@
+{
+  "id": "b63f122a-2770-46dc-9565-66852c2e98c0",
+  "name": "Avocado (half)",
+  "brand": "",
+  "category": "fats",
+  "calories": 160,
+  "protein": 2,
+  "carbs": 9,
+  "fat": 15,
+  "servingSize": 1,
+  "servingUnit": "half",
+  "favorite": false,
+  "created": "2026-06-06T18:44:21.174Z",
+  "updated": "2026-06-06T18:44:21.174Z"
+}

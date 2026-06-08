@@ -1,0 +1,15 @@
+{
+  "id": "e9a69fb4-7581-46dd-bc79-1a61e236d00c",
+  "name": "Chicken rice bowl",
+  "brand": "",
+  "category": "meals",
+  "calories": 550,
+  "protein": 40,
+  "carbs": 60,
+  "fat": 12,
+  "servingSize": 1,
+  "servingUnit": "bowl",
+  "favorite": false,
+  "created": "2026-06-06T18:44:21.196Z",
+  "updated": "2026-06-06T18:44:21.196Z"
+}

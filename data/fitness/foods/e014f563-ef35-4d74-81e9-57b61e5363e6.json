@@ -1,0 +1,15 @@
+{
+  "id": "e014f563-ef35-4d74-81e9-57b61e5363e6",
+  "name": "Granola bar",
+  "brand": "",
+  "category": "snacks",
+  "calories": 190,
+  "protein": 4,
+  "carbs": 29,
+  "fat": 7,
+  "servingSize": 1,
+  "servingUnit": "1 bar",
+  "favorite": false,
+  "created": "2026-06-06T18:44:21.192Z",
+  "updated": "2026-06-06T18:44:21.192Z"
+}

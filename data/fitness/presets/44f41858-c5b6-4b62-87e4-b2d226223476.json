@@ -1,0 +1,36 @@
+{
+  "id": "44f41858-c5b6-4b62-87e4-b2d226223476",
+  "name": "Calorie bomb snack",
+  "mealType": "snack",
+  "description": "PB + milk for surplus",
+  "items": [
+    {
+      "foodId": "d6529415-58ad-4960-929a-26ffb061eae4",
+      "name": "Peanut butter (2 tbsp)",
+      "quantity": 1,
+      "calories": 190,
+      "protein": 8,
+      "carbs": 6,
+      "fat": 16
+    },
+    {
+      "foodId": "88a8a185-f392-49cd-a046-ddb4e011e0cc",
+      "name": "Whole milk (250ml)",
+      "quantity": 1,
+      "calories": 150,
+      "protein": 8,
+      "carbs": 12,
+      "fat": 8
+    },
+    {
+      "foodId": "e014f563-ef35-4d74-81e9-57b61e5363e6",
+      "name": "Granola bar",
+      "quantity": 1,
+      "calories": 190,
+      "protein": 4,
+      "carbs": 29,
+      "fat": 7
+    }
+  ],
+  "created": "2026-06-06T18:44:21.296Z"
+}

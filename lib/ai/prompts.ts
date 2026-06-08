@@ -124,3 +124,20 @@ Write 2-3 paragraphs covering:
 3. A gentle suggestion or encouragement for the next period
 
 Keep it warm, concise, and actionable. Use markdown formatting. Do NOT use bullet lists — write flowing prose.`;
+
+/**
+ * Prompt for the proactive Daily Brief (dashboard morning card).
+ */
+export const DAILY_BRIEF_PROMPT = (context: string, greeting: string): string =>
+  `${greeting}
+
+Generate today's personal brief from this Life OS context:
+
+${context}
+
+Write 2-3 short paragraphs in markdown:
+1. Open with the greeting tone — what's most important today (priorities + schedule)
+2. Connect habits, mood, or memory insight if relevant
+3. End with one gentle, specific suggestion for the next few hours
+
+Keep it under 220 words. No bullet lists — flowing prose only. Do not invent events not in the context.`;

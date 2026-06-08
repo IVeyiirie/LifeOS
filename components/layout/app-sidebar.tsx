@@ -17,6 +17,7 @@ import {
   isNavItemActive,
   type NavGroupDef,
 } from "@/lib/navigation/config";
+import { useOffline } from "@/components/offline/offline-provider";
 
 const GROUPS_STORAGE_KEY = "sidebar-nav-groups";
 
@@ -40,6 +41,8 @@ function defaultGroupOpen(group: NavGroupDef): boolean {
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const { isOffline } = useOffline();
+  const navGroups = isOffline ? NAV_GROUPS.filter((g) => g.id !== "ai") : NAV_GROUPS;
   const [collapsed, setCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
@@ -55,7 +58,7 @@ export default function AppSidebar() {
 
     const savedGroups = readGroupState();
     const initial: Record<string, boolean> = {};
-    for (const group of NAV_GROUPS) {
+    for (const group of navGroups) {
       initial[group.id] = savedGroups[group.id] ?? defaultGroupOpen(group);
     }
     const activeGroup = findGroupForPath(pathname);
@@ -119,7 +122,7 @@ export default function AppSidebar() {
       </div>
 
       <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-1 scrollbar-thin">
-        {NAV_GROUPS.map((group) => {
+        {navGroups.map((group) => {
           const isOpen = isCollapsed ? true : (openGroups[group.id] ?? defaultGroupOpen(group));
           const groupHasActive = group.items.some((item) => isNavItemActive(pathname, item.href));
 

@@ -5,6 +5,8 @@ const CHARS_PER_TOKEN = 4;
 
 /** Client + server limits tuned for a ~1M context model (Deepseek v4). */
 export const HARNESS_LIMITS = {
+  /** Max write actions the agent may propose in one turn (batch setup). */
+  maxProposedActionsPerTurn: 10,
   /** ~50k tokens of chat history — then compress older turns via summarization. */
   summarizeThresholdChars: 50_000 * CHARS_PER_TOKEN,
   /** Recent turns kept verbatim when summarizing. */

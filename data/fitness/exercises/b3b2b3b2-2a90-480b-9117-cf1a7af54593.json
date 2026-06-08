@@ -1,0 +1,11 @@
+{
+  "id": "b3b2b3b2-2a90-480b-9117-cf1a7af54593",
+  "name": "Overhead press",
+  "muscleGroup": "shoulders",
+  "type": "strength",
+  "defaultSets": 3,
+  "defaultReps": 8,
+  "notes": "",
+  "created": "2026-06-06T17:59:10.412Z",
+  "updated": "2026-06-06T17:59:10.412Z"
+}

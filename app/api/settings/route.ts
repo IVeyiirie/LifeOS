@@ -17,7 +17,19 @@ export async function GET() {
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
-    const { deepseekApiKey, learningMode, theme, activeThemeId, displayName, digestEnabled, autoSync } = body;
+    const {
+      deepseekApiKey,
+      learningMode,
+      theme,
+      activeThemeId,
+      displayName,
+      digestEnabled,
+      briefWebTopics,
+      autoSync,
+      agentPersona,
+      agentCustomInstructions,
+      agentContextBudget,
+    } = body;
 
     const update: Record<string, unknown> = {};
     if (typeof deepseekApiKey === "string") update.deepseekApiKey = deepseekApiKey;
@@ -26,7 +38,27 @@ export async function PUT(request: NextRequest) {
     if (typeof activeThemeId === "string") update.activeThemeId = activeThemeId;
     if (typeof displayName === "string") update.displayName = displayName;
     if (typeof digestEnabled === "boolean") update.digestEnabled = digestEnabled;
+    if (typeof briefWebTopics === "string") update.briefWebTopics = briefWebTopics;
     if (typeof autoSync === "boolean") update.autoSync = autoSync;
+    if (
+      agentPersona === "default" ||
+      agentPersona === "coach" ||
+      agentPersona === "concise" ||
+      agentPersona === "socratic" ||
+      agentPersona === "custom"
+    ) {
+      update.agentPersona = agentPersona;
+    }
+    if (typeof agentCustomInstructions === "string") {
+      update.agentCustomInstructions = agentCustomInstructions;
+    }
+    if (
+      agentContextBudget === "efficient" ||
+      agentContextBudget === "balanced" ||
+      agentContextBudget === "thorough"
+    ) {
+      update.agentContextBudget = agentContextBudget;
+    }
 
     const settings = writeSettings(update as any);
     return NextResponse.json({

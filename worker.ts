@@ -9,6 +9,10 @@ import { initializeLifeOS } from "@/lib/startup";
 import { createWorker, isRedisAvailable, closeQueues } from "@/lib/queue";
 import { stopScheduler } from "@/lib/automation/scheduler";
 import { startAgentScheduler, stopAgentScheduler } from "@/lib/agents/scheduler";
+import {
+  startScheduledHarnessJobs,
+  stopScheduledHarnessJobs,
+} from "@/lib/agents/harness/scheduled-jobs";
 import { executeAgent } from "@/lib/agents/runtime";
 
 console.log("[Worker] Starting Life OS background worker...");
@@ -19,6 +23,7 @@ import "./lib/automation/worker-setup";
 import { startHarnessWorker } from "./lib/agents/harness/worker-setup";
 
 startAgentScheduler();
+startScheduledHarnessJobs();
 
 void (async () => {
   if (!(await isRedisAvailable())) {
@@ -56,6 +61,7 @@ async function shutdown(signal: string) {
 
   stopScheduler();
   stopAgentScheduler();
+  stopScheduledHarnessJobs();
 
   try {
     await closeQueues();

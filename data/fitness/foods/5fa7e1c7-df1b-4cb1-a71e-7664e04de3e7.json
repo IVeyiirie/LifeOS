@@ -1,0 +1,13 @@
+{
+  "id": "5fa7e1c7-df1b-4cb1-a71e-7664e04de3e7",
+  "name": "Protein shake",
+  "brand": "",
+  "calories": 120,
+  "protein": 24,
+  "carbs": 3,
+  "fat": 1,
+  "servingSize": 1,
+  "servingUnit": "scoop",
+  "created": "2026-06-06T17:59:10.399Z",
+  "updated": "2026-06-06T17:59:10.399Z"
+}
